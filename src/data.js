@@ -118,11 +118,11 @@ export const projects = [
     tags: ['Python', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI'],
     hue: 152,
     image: '/work/india-market.jpg',
-    imageNote: 'Results on real NSE data · October 2023 to December 2026',
+    imageNote: 'Results on real NSE data · the live demo uses made-up data',
     summary:
       'Data pipeline that turns daily Indian stock and mutual fund files into a Power BI report and flags unusual trading.',
     meta: { role: 'Data engineer', status: 'Working on real data', type: 'Data platform', stack: ['PySpark', 'dbt', 'Power BI'] },
-    live: '',
+    live: 'https://chehakmiglani.github.io/india-market/', // static demo in public/india-market; source: that repo's webdemo/
     code: 'https://github.com/chehakmiglani/india-market-surveillance-platform',
     challenge: 'Raw exchange files change format, miss values and ignore stock splits, so a routine bonus issue can look like a 50% crash.',
     approach: 'A pipeline that keeps every raw file, cleans and loads it safely, adjusts prices for splits and bonuses, then scores each day against 7 surveillance rules.',
