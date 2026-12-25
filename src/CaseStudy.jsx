@@ -26,7 +26,7 @@ export default function CaseStudy({ slug }) {
       <header className="case-hero">
         <div>
           <p className="eyebrow"><span>0{idx + 1}</span> / {p.category}</p>
-          <h1 className="case-title"><Scramble text={p.name} /></h1>
+          <h1 className={`case-title ${p.name.length > 14 ? 'long' : ''}`}><Scramble text={p.name} /></h1>
           <p className="lede">{p.summary}</p>
           <div className="case-actions">
             {p.live && <a className="btn primary" href={p.live} target="_blank" rel="noreferrer">{t.openLive} <Arrow /></a>}

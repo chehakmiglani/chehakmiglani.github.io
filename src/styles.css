@@ -253,6 +253,7 @@ main, .footer { position: relative; z-index: 1; }
 .back:hover .arrow { transform: translateX(-3px); }
 .case-hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: end; padding: clamp(50px, 8vw, 100px) 0 48px; }
 .case-title { font-family: var(--display); font-weight: 600; font-size: clamp(52px, 9vw, 128px); line-height: .95; letter-spacing: -.055em; margin-bottom: 22px; white-space: pre; }
+.case-title.long { font-size: clamp(38px, 5.4vw, 80px); line-height: 1; white-space: pre-wrap; }
 .case-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .case-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; padding: 26px; border-radius: var(--r); }
 .case-meta dd { display: flex; align-items: center; margin-top: 6px; font-weight: 600; }
@@ -387,6 +388,7 @@ html[lang='ja'] .japan .h2 { font-size: clamp(28px, 3.5vw, 50px); }
 .rung-tag.now { background: var(--jp-2); }
 .rung:nth-child(2) .rung-tag { bottom: calc(38% + 40px); }
 .rung:nth-child(3) .rung-tag { bottom: calc(56% + 40px); }
+.rung:nth-child(4) .rung-tag { bottom: calc(74% + 40px); }
 
 .jp-timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 34px; padding-top: 30px; border-top: 1px solid rgba(255,107,129,.2); }
 .jp-timeline li { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 18px; background: rgba(0,0,0,.22); border: 1px solid var(--line); }
@@ -407,6 +409,7 @@ html[lang='ja'] .japan .h2 { font-size: clamp(28px, 3.5vw, 50px); }
   .rung-tag { font-size: 10px; padding: 3px 7px; }
   .rung:nth-child(2) .rung-tag { bottom: calc(38% + 34px); }
   .rung:nth-child(3) .rung-tag { bottom: calc(56% + 34px); translate: -60% 0; }
+  .rung:nth-child(4) .rung-tag { bottom: calc(74% + 34px); }
   .jp-timeline { grid-template-columns: 1fr 1fr; }
 }
 

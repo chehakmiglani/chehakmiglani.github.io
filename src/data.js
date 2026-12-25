@@ -28,12 +28,13 @@ export const japan = {
   title: ['Ready to work', 'in Japan.'],
   sub: '日本で働く準備ができています。',
   body: [
-    'Japanese is a big part of who I am. I’ve passed JLPT N4 and NAT 3Q (equivalent to N3), and I can read, write and hold conversations in Japanese, including in a work setting.',
+    'Japanese is a big part of who I am. I’m qualified at N3 level (NAT 3Q) and now studying at N2 level. I can read, write and hold conversations in Japanese, including in a work setting.',
     'I’m looking for software development and web engineering roles, and I’m flexible about working in Japan.',
   ],
   skills: ['Reading', 'Writing', 'Conversation', 'Work in Japanese'],
-  current: 'Current level',
+  current: 'Currently studying',
   certified: 'Certified',
+  qualified: 'Qualified',
   timeline: [
     { date: '2020', title: 'CBSE Class X Japanese', note: 'Perfect score (100%) award' },
     { date: '2024.06', title: 'JLPT N4', note: 'Passed' },
@@ -58,7 +59,7 @@ export const marquee = [
   'Spring Boot',
   'React & Vue',
   'Machine learning',
-  '日本語 · N3',
+  '日本語 · N3 → N2',
 ]
 
 export const bio = {
@@ -75,7 +76,7 @@ export const bio = {
     ['location', 'Delhi, India'],
     ['education', 'B.Tech CSE · MUJ · 8.91'],
     ['focus', 'full-stack · LLM apps · ML'],
-    ['languages', 'English · 日本語 (NAT-Q3)'],
+    ['languages', 'English · 日本語 (N3, studying N2)'],
     ['status', 'open to work'],
   ],
 }
@@ -85,6 +86,7 @@ export const stack = [
   'Spring Boot', 'FastAPI', 'Node.js', 'Express', 'MySQL', 'MongoDB',
   'scikit-learn', 'XGBoost', 'Pandas', 'OpenAI API', 'JUnit', 'Playwright',
   'Tailwind CSS', 'PHP', 'C / C++', 'Git', 'Linux', 'CI/CD',
+  'PyTorch', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI',
 ]
 
 export const projects = [
@@ -108,6 +110,48 @@ export const projects = [
       'The backend is a set of focused FastAPI services: PyPDF handles parsing, the OpenAI API handles analysis and generation, and JWT secures every route. The client is Vue 3 + TypeScript. A Vitest + Playwright suite runs in CI on every change, which cut testing time by 35% and deployment errors by 20%.',
     metrics: ['100+ resumes processed daily', '90%+ keyword-extraction accuracy', '35% less testing time', '20% fewer deployment errors'],
     flow: ['Resume parsing', 'LLM analysis', 'Roadmaps & cover letters', 'JWT auth', 'CI/CD & deploy'],
+  },
+  {
+    slug: 'india-market',
+    name: 'India Market Surveillance',
+    category: 'Data Engineering',
+    tags: ['Python', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI'],
+    hue: 152,
+    image: '/work/india-market.jpg',
+    imageNote: 'Results on real NSE data · October 2023 to December 2026',
+    summary:
+      'Data pipeline that turns daily Indian stock and mutual fund files into a Power BI report and flags unusual trading.',
+    meta: { role: 'Data engineer', status: 'Working on real data', type: 'Data platform', stack: ['PySpark', 'dbt', 'Power BI'] },
+    live: '',
+    code: 'https://github.com/chehakmiglani/india-market-surveillance-platform',
+    challenge: 'Raw exchange files change format, miss values and ignore stock splits, so a routine bonus issue can look like a 50% crash.',
+    approach: 'A pipeline that keeps every raw file, cleans and loads it safely, adjusts prices for splits and bonuses, then scores each day against 7 surveillance rules.',
+    outcome: '14,256 stock-days across 792 trading days, with every closing price and volume matching the exchange’s own files.',
+    methodology:
+      'PySpark cleans the daily NSE files and Postgres stores them. dbt builds and tests the reporting tables, Airflow defines the schedule, and everything runs in Docker. Each alert carries a score and a plain-English reason. GitHub Actions runs the full pipeline on test data with planted events, such as a split and a pump, on every push.',
+    metrics: ['14,256 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 754 scored alerts', '36 automated tests + 31 dbt data tests'],
+    flow: ['Extract', 'Clean', 'Load & model', 'Detect anomalies', 'Report'],
+  },
+  {
+    slug: 'finnum',
+    name: 'FinNum',
+    category: 'LLM Research',
+    tags: ['Python', 'PyTorch', 'Transformers', 'LoRA', 'Pandas', 'Benchmarking'],
+    hue: 215,
+    image: '/work/finnum.jpg',
+    imageNote: 'Measured results from the paper draft',
+    summary:
+      'Benchmark and three studies on how the way a number is written changes what language models get right, using real NSE prices.',
+    meta: { role: 'Independent researcher', status: 'Paper in draft', type: 'Research', stack: ['PyTorch', 'Transformers', 'LoRA'] },
+    live: '',
+    code: 'https://github.com/chehakmiglani/finnum',
+    challenge: 'The same value can reach a model as 12345678, 1,23,45,678 or 1.23 crore, and it is unclear how much that choice costs in accuracy and tokens.',
+    approach: 'A paired benchmark that asks each question in 5 number styles and 3 table formats, plus small models trained from scratch and number encodings added to an existing model.',
+    outcome: 'Indian digit grouping was the least accurate style for existing models, but the best at rupee-to-crore conversion for models trained on it: 99.4%, against 26.7% for GPT-4-style grouping.',
+    methodology:
+      'Study 1 tests 4 open models without training. Study 2 trains 12 small GPTs that differ only in how digits are grouped. Study 3 adds published number encodings to Qwen2.5-0.5B with LoRA; replacing digits with a single token cut accuracy from 64% to about 33%. My own encoding did not beat the existing ones, and the paper says so. The models are small and the data covers 15 stocks.',
+    metrics: ['14,400 zero-shot predictions', '12 models trained from scratch', '6 encoding methods compared', '128 automated tests'],
+    flow: ['Build benchmark', 'Test open models', 'Train from scratch', 'Compare encodings', 'Test significance'],
   },
   {
     slug: 'rotino',

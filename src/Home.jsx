@@ -23,7 +23,7 @@ function Hero() {
         <h1 className="hero-name"><Scramble text={c.profile.name} /></h1>
         <p className="hero-kana rise" style={{ '--d': '600ms' }}>
           <span lang="ja">{c.profile.nameKana}</span>
-          <a href="#japanese" className="jp-badge"><span lang="ja">日本語</span> · {lang === 'ja' ? <span lang="ja">N3 相当</span> : 'N3 level'}</a>
+          <a href="#japanese" className="jp-badge"><span lang="ja">日本語</span> · {lang === 'ja' ? <span lang="ja">N3 相当 · N2 学習中</span> : 'N3 qualified · studying N2'}</a>
         </p>
         <p className="hero-role rise" style={{ '--d': '800ms' }}>
           {t.iam && <span className="iam">{t.iam}</span>}
@@ -193,13 +193,14 @@ function Japanese() {
           </div>
         </div>
 
-        <div className="ladder" role="img" aria-label="JLPT level: N4 certified, N3 equivalent (NAT 3Q)">
+        <div className="ladder" role="img" aria-label="JLPT level: N4 certified, N3 qualified (NAT 3Q), currently studying N2">
           {LEVELS.map(l => (
-            <div key={l} className={`rung ${l === 'N5' || l === 'N4' ? 'done' : ''} ${l === 'N3' ? 'now' : ''}`}>
+            <div key={l} className={`rung ${['N5', 'N4', 'N3'].includes(l) ? 'done' : ''} ${l === 'N2' ? 'now' : ''}`}>
               <span className="rung-bar" />
               <span className="rung-label">{l}</span>
               {l === 'N4' && <span className="rung-tag">{j.certified}</span>}
-              {l === 'N3' && <span className="rung-tag now">{j.current} · NAT 3Q</span>}
+              {l === 'N3' && <span className="rung-tag">{j.qualified} · NAT 3Q</span>}
+              {l === 'N2' && <span className="rung-tag now">{j.current}</span>}
             </div>
           ))}
         </div>
