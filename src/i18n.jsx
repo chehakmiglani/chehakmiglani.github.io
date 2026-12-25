@@ -20,7 +20,7 @@ const UI = {
     openMenu: 'Open command menu', elsewhere: 'Elsewhere', localTime: 'Local time · IST', statusLabel: 'Status',
     builtWith: 'Built with React + Vite · hand-coded canvas',
     // case study
-    allProjects: 'All projects', caseStudy: 'case_study', role: 'Role', statusK: 'Status', type: 'Type', category: 'Category', stack: 'Stack',
+    allProjects: 'All projects', skipWork: 'Skip projects', caseStudy: 'case_study', role: 'Role', statusK: 'Status', type: 'Type', category: 'Category', stack: 'Stack',
     openLive: 'Open live site', viewSource: 'View source', challenge: 'Challenge', approach: 'Approach', outcome: 'Outcome',
     methodology: 'methodology', metrics: 'Delivery metrics', pipeline: 'execution pipeline', nextProject: 'Next project',
     // palette
@@ -44,7 +44,7 @@ const UI = {
     contactLede: 'インド・日本でのソフトウェアエンジニア職を希望しています。ご連絡はメールがいちばん早いです。',
     openMenu: 'コマンドメニュー', elsewhere: 'リンク', localTime: '現地時刻 · IST', statusLabel: 'ステータス',
     builtWith: 'React + Vite で制作 · Canvas は手書きコード',
-    allProjects: 'すべてのプロジェクト', caseStudy: 'ケーススタディ', role: '担当', statusK: 'ステータス', type: '種類', category: 'カテゴリ', stack: '使用技術',
+    allProjects: 'すべてのプロジェクト', skipWork: '次のセクションへ', caseStudy: 'ケーススタディ', role: '担当', statusK: 'ステータス', type: '種類', category: 'カテゴリ', stack: '使用技術',
     openLive: 'サイトを見る', viewSource: 'ソースコード', challenge: '課題', approach: 'アプローチ', outcome: '成果',
     methodology: '開発手法', metrics: '成果指標', pipeline: '開発プロセス', nextProject: '次のプロジェクト',
     go: '移動：', placeholder: 'コマンドを入力、または検索…', noResults: '該当なし：', navigate: '移動', select: '決定',

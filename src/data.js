@@ -143,7 +143,7 @@ export const projects = [
     summary:
       'Benchmark and three studies on how the way a number is written changes what language models get right, using real NSE prices.',
     meta: { role: 'Independent researcher', status: 'Paper in draft', type: 'Research', stack: ['PyTorch', 'Transformers', 'LoRA'] },
-    live: '',
+    live: 'https://chehakmiglani.github.io/finnum/', // static page in public/finnum; source: that repo's webdemo/
     code: 'https://github.com/chehakmiglani/finnum',
     challenge: 'The same value can reach a model as 12345678, 1,23,45,678 or 1.23 crore, and it is unclear how much that choice costs in accuracy and tokens.',
     approach: 'A paired benchmark that asks each question in 5 number styles and 3 table formats, plus small models trained from scratch and number encodings added to an existing model.',

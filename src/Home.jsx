@@ -83,6 +83,9 @@ function ProjectCard({ p, i }) {
   )
 }
 
+// Page scroll needed per pixel of sideways movement; lower gets past the projects sooner.
+const WORK_SCROLL = 0.5
+
 function Work() {
   const { t, c } = useLang()
   const projects = c.projects
@@ -91,13 +94,13 @@ function Work() {
   const [horizontal, setHorizontal] = useState(false)
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)')
+    const mq = window.matchMedia('(min-width: 900px) and (min-height: 660px) and (prefers-reduced-motion: no-preference)')
     let raf
     const update = () => {
       if (!mq.matches || !wrap.current) return
       const r = wrap.current.getBoundingClientRect()
       const dist = track.current.scrollWidth - window.innerWidth
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, dist)))
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, dist * WORK_SCROLL)))
       track.current.style.transform = `translate3d(${-p * dist}px,0,0)`
       setProgress(p)
     }
@@ -107,7 +110,7 @@ function Work() {
       setHorizontal(on)
       if (!on) { wrap.current.style.height = ''; track.current.style.transform = ''; return }
       const dist = track.current.scrollWidth - window.innerWidth
-      wrap.current.style.height = `${dist + window.innerHeight}px`
+      wrap.current.style.height = `${dist * WORK_SCROLL + window.innerHeight}px`
       update()
     }
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update) }
@@ -122,7 +125,7 @@ function Work() {
       window.removeEventListener('scroll', onScroll)
       mq.removeEventListener?.('change', layout)
     }
-  }, [])
+  }, [horizontal]) // measure again once the sideways layout is applied
 
   return (
     <section id="work" ref={wrap} className={`work ${horizontal ? 'is-h' : ''}`}>
@@ -132,9 +135,10 @@ function Work() {
             <Eyebrow n="02">{t.workEyebrow}</Eyebrow>
             <h2 className="h2 reveal">{t.workTitle[0]}<span className="grad">{t.workTitle[1]}</span></h2>
           </div>
-          <div className="work-progress" aria-hidden="true">
-            <span className="mono-label">0{Math.min(projects.length, Math.floor(progress * projects.length) + 1)} / 0{projects.length}</span>
-            <div className="bar"><i style={{ transform: `scaleX(${horizontal ? Math.max(0.04, progress) : 1})` }} /></div>
+          <div className="work-progress">
+            <a className="work-skip" href="#about">{t.skipWork} <span aria-hidden="true">↓</span></a>
+            <span className="mono-label" aria-hidden="true">0{Math.min(projects.length, Math.floor(progress * projects.length) + 1)} / 0{projects.length}</span>
+            <div className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${horizontal ? Math.max(0.04, progress) : 1})` }} /></div>
           </div>
         </div>
         <div className="work-track" ref={track}>

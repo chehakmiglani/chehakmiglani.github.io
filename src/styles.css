@@ -121,9 +121,14 @@ main, .footer { position: relative; z-index: 1; }
 /* ---------- work (horizontal) ---------- */
 .work { position: relative; max-width: none; }
 .work-sticky { padding: clamp(80px, 11vw, 150px) 0 0; overflow: hidden; }
-.work.is-h .work-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 70px 0 30px; }
+.work.is-h .work-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 20px; }
+.work.is-h .work-head { margin-bottom: 20px; }
+/* the pinned section hides overflow, so cards must fit the window height */
+.work.is-h .pcard-media { aspect-ratio: auto; height: clamp(150px, calc(100vh - 480px), 414px); }
 .work-head { max-width: var(--max); width: 100%; margin: 0 auto 36px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
 .work-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; min-width: 200px; }
+.work-skip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; font-weight: 500; color: #fff; background: rgba(255,255,255,.06); transition: background .2s; }
+.work-skip:hover { background: rgba(255,255,255,.14); }
 .work-progress .bar { width: 220px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .work-progress .bar i { display: block; height: 100%; background: var(--grad); transform-origin: left; transition: transform .1s linear; }
 .work-track { display: flex; gap: 22px; padding: 0 var(--pad); padding-left: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad))); will-change: transform; }
