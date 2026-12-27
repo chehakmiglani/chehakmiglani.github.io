@@ -129,7 +129,7 @@ export const projects = [
     outcome: '14,256 stock-days across 792 trading days, with every closing price and volume matching the exchange’s own files.',
     methodology:
       'PySpark cleans the daily NSE files and Postgres stores them. dbt builds and tests the reporting tables, Airflow defines the schedule, and everything runs in Docker. Each alert carries a score and a plain-English reason. GitHub Actions runs the full pipeline on test data with planted events, such as a split and a pump, on every push.',
-    metrics: ['14,256 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 754 scored alerts', '36 automated tests + 31 dbt data tests'],
+    metrics: ['14,256 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 754 scored alerts', '37 automated tests + 31 dbt data tests'],
     flow: ['Extract', 'Clean', 'Load & model', 'Detect anomalies', 'Report'],
   },
   {
@@ -150,7 +150,7 @@ export const projects = [
     outcome: 'Indian digit grouping was the least accurate style for existing models, but the best at rupee-to-crore conversion for models trained on it: 99.4%, against 26.7% for GPT-4-style grouping.',
     methodology:
       'Study 1 tests 4 open models without training. Study 2 trains 12 small GPTs that differ only in how digits are grouped. Study 3 adds published number encodings to Qwen2.5-0.5B with LoRA; replacing digits with a single token cut accuracy from 64% to about 33%. My own encoding did not beat the existing ones, and the paper says so. The models are small and the data covers 15 stocks.',
-    metrics: ['14,400 zero-shot predictions', '12 models trained from scratch', '6 encoding methods compared', '128 automated tests'],
+    metrics: ['14,400 zero-shot predictions', '12 models trained from scratch', '6 encoding methods compared', '133 automated tests'],
     flow: ['Build benchmark', 'Test open models', 'Train from scratch', 'Compare encodings', 'Test significance'],
   },
   {
