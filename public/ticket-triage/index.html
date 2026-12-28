@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kikubari: 丁寧な日本語に隠れた緊急事態を見つけるAI</title>
+<title>Omosa: 丁寧な日本語に隠れた緊急事態を見つけるAI</title>
 <meta name="description" content="日本語・英語の問い合わせを影響度で分類し、返信を下書きして人が承認するシステム。処理の流れと攻撃対策をブラウザー上で試せます。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0f19'/%3E%3Cpath d='M7 9h18v11H15l-5 4v-4H7z' fill='%235eead4'/%3E%3C/svg%3E">
 <style>
@@ -102,7 +102,7 @@ h2 { font-size:clamp(24px,3.4vw,38px); letter-spacing:-.03em; line-height:1.25 }
 </head>
 <body>
 <div class="wrap">
-  <nav><a class="logo" href="/">chehak<b>.</b></a><a href="https://chehakmiglani.github.io/kikubari/" style="color:var(--teal)">Kikubari</a><button id="lang"></button></nav>
+  <nav><a class="logo" href="/">chehak<b>.</b></a><a href="https://chehakmiglani.github.io/omosa/" style="color:var(--teal)">Omosa</a><button id="lang"></button></nav>
   <header><h1><span data-t="l1"></span> <span data-t="l2"></span></h1><p class="lead" data-t="sub"></p>
     <ul class="tech"><li>Python</li><li>FastAPI</li><li>PostgreSQL + pgvector</li><li>React</li><li>TypeScript</li><li>LLM</li><li>Docker</li><li>Terraform</li></ul></header>
   <main>
@@ -280,7 +280,7 @@ function grams() {
   $('nmsg').textContent = !v[0] || !v[1] ? '' : shared.size ? s.nYes : v[0] === PAIR[L][1][0] && v[1] === PAIR[L][1][1] ? s.nNo : s.noart
 }
 function page() {
-  document.documentElement.lang = L; document.title = 'Kikubari: ' + T[L].l1 + (L === 'en' ? ' ' : '') + T[L].l2
+  document.documentElement.lang = L; document.title = 'Omosa: ' + T[L].l1 + (L === 'en' ? ' ' : '') + T[L].l2
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[L][e.dataset.t])
   $('lang').textContent = T[L].other; $('lang').lang = L === 'en' ? 'ja' : 'en'; $('try').placeholder = T[L].ph; $('try').setAttribute('aria-label', T[L].ph)
   for (const k of ['fail', 'broke']) $(k + 'h').innerHTML = T[L][k + 'H'].map(x => `<th>${x}</th>`).join('')
