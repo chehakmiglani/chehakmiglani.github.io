@@ -1,107 +1,65 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Log-detect attack demo</title>
-<meta name="claude:search" content="Interactive demo of a security log detector. Pick an attack or a normal activity, watch invented Linux log lines arrive, and see which detection rule raises an alert and how alerts join into incidents. Deep green first screen with a log stream and an incident list, then measured test results as bars. Also: SIEM demo, Sigma rules explainer, intrusion detection simulator.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1917);--ink:light-dark(#10211e,#e8f1ee);--soft:light-dark(#4b5f5a,#a5bab4);--line:light-dark(#cfdad6,#2b413c);--bar:light-dark(#00463c,#e6f5c8);--bad:light-dark(#c23a22,#ff8f7d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
-h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:18px}
-p{margin:0;max-width:66ch}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:22px}
-.top{background:#00463c;color:#fff}.top p{color:#d5e6df}
-.do{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px 28px}
-.do div div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid #7fa99c;background:none;color:#fff;cursor:pointer}
-.atk button{background:#e6f5c8;color:#00352d;border-color:#e6f5c8}button:hover{filter:brightness(1.12)}button:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
-.view{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}
-#log{height:380px;overflow:auto;background:#002e27;border-radius:6px;padding:12px;font:13px/1.65 "JetBrains Mono",monospace;margin:0;list-style:none}
-#log li{overflow-wrap:anywhere;color:#a9c8be}#log li.hit{color:#fff}#log li.gap{color:#e6f5c8;padding:6px 0}#log li.al{color:#00201b;background:#ff8a76;padding:2px 8px;margin:4px 0;border-radius:3px}
-#inc{height:380px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid #4d8375}
-#inc li{border-bottom:1px solid #4d8375;padding:12px 0}#inc b{display:block;font-size:17px}#inc span{display:block;font-size:14px;color:#cfe2da}
-#inc .lv{color:#ffb0a2;font-weight:600}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.row b.no{color:var(--bad)}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-top:3px solid var(--bar);padding-top:16px}
-.figs b{display:block;font:700 clamp(28px,3.6vw,44px)/1.1 "Inter Tight",sans-serif}.figs span{font-size:15px;color:var(--soft)}
-.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}.flow li{background:#e6f5c8;color:#00352d;padding:14px;border-radius:6px;font-size:15px}.flow b{display:block}
-.bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px}.bar i{display:block;height:8px;background:var(--bar);border-radius:4px}a{color:inherit}.soft{color:var(--soft)}
-@media(max-width:820px){.do,.view,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)}#log{height:300px}#inc{height:auto;max-height:340px}}
-</style></head><body>
-<section class="band top"><div class="in">
-<div><h1>Attack a server, see what gets caught</h1>
-<p style="margin-top:10px">Everything here is invented and runs in this page. The rules follow the real log-detect rules, slightly simplified. The full system is a separate program.</p></div>
-<div class="do"><div class="atk"><h3>Attack</h3><div id="atk"></div></div><div><h3>Normal work</h3><div id="ok"></div></div></div>
-<div class="view"><div><div class="head"><h3>Log lines from web-1</h3><button id="pause">Pause</button></div><ul id="log" tabindex="0" aria-label="Log lines"></ul></div>
-<div><div class="head"><h3 id="cnt" aria-live="polite">Incidents</h3><button id="clear">Start over</button></div><ul id="inc" tabindex="0" aria-label="Incidents"></ul></div></div>
-</div></section>
-<section class="band"><div class="in">
-<h2>The real system caught 15 of 19 attacks it had never seen</h2>
-<p>The rules were fixed before that test, and none of the 18 normal activities in it raised a false alarm. The author of the cases had read the rules, so this shows where they are weak, not how many real attacks they would catch. Measured on 28 December 2026 on one computer; the speed on 25 December.</p>
-<div class="figs"><div><b>29 of 29</b><span>known attacks caught, the ones the rules were built with</span></div><div><b>0</b><span>false alarms in 28 days of logs from a real internet server, 655,147 lines</span></div><div><b>43,788</b><span>events per second in a burst of 600,000</span></div><div><b>0.02 s</b><span>median alert delay at 5,000 events per second</span></div></div>
-<div class="two"><div><h3>Unseen attacks, by kind</h3><div id="res"></div></div><div><h3>What it still gets wrong</h3>
-<div class="row"><span>Root shell through <code>script</code> or <code>sed</code></span><b class="no">Missed</b></div>
-<div class="row"><span>New account disguised as a package</span><b class="no">Missed</b></div>
-<div class="row"><span>Log hidden by changing its permissions</span><b class="no">Missed</b></div>
-<div class="row"><span>Administrator opens a root shell, or adds a colleague</span><b class="no">False alarm</b></div>
-<p style="margin-top:14px" class="soft">The false alarms look exactly like an attacker's next step, so the rules report them and a person decides. Try them in the demo above.</p></div></div>
-<p class="soft">Public logs: <a href="https://zenodo.org/records/8196385">Loghub SSH server log</a>, CC BY 4.0.</p>
-</div></section>
-<section class="band" style="padding-top:0"><div class="in"><h2>How a log line becomes an incident</h2>
-<ol class="flow"><li><b>Collector</b>Reads the Linux logs and watches for deleted files and new accounts.</li><li><b>Kafka</b>Holds every line, so nothing is lost if the next step stops.</li><li><b>Detector</b>Turns lines into one format and checks the rules over time.</li><li><b>PostgreSQL</b>Keeps alerts, joined into incidents.</li><li><b>Grafana</b>Shows the dashboard.</li></ol></div></section>
-<script>{
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),pick=a=>a[Math.random()*a.length|0];
-const MIN=6e4,HOUR=60*MIN,DAY=24*HOUR;let now,ev,inc,lines,paused=false,ipn=10;
-const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',','');
-const put=(c,t)=>{lines.push([c,t]);if(lines.length>300)lines.shift()};
-function alert_(title,tech,level,key,who,n){let i=inc.find(x=>x.key===key&&x.last>now-DAY);
- if(!i){i={key,titles:[],tech,level,who,alerts:0,events:0};inc.unshift(i)}
- if(!i.titles.includes(title))i.titles.push(title);i.alerts++;i.events+=n;i.last=now;put('al','Alert: '+title)}
-// Counting rules start again after each alert, so a long attack gives one alert per 10 guesses, not one per guess.
-const from={};
-function count(rule,key,test,span,need,distinct){const id=rule+key,xs=ev.filter(e=>test(e)&&e.t>now-span&&e.n>(from[id]||0));
- const n=distinct?new Set(xs.map(e=>e.ip)).size:xs.length;if(n>=need){from[id]=xs.at(-1).n;return xs.length}return 0}
-let n=0;
-function log(e){e.t=now;e.n=++n;ev.push(e);if(ev.length>2000)ev.shift();put(e.act?'hit':'',fmt(now)+' web-1 '+e.line);let k;
- if(e.act==='fail'){const a=x=>x.act==='fail'&&x.ip===e.ip;
-  if(k=count('fast',e.ip,a,2*MIN,10))alert_('SSH password guessing','T1110','High','ip'+e.ip,'from '+e.ip,k);
-  if(k=count('slow',e.ip,a,DAY,20))alert_('Slow SSH password guessing','T1110','High','ip'+e.ip,'from '+e.ip,k);
-  if(k=count('many',e.user,x=>x.act==='fail'&&x.user===e.user,DAY,10,true))alert_('SSH password guessing from many addresses','T1110','High','user'+e.user,'against '+e.user,k)}
- if(e.act==='sudo'&&(/^(\/usr)?\/bin\/(ba|da|z|k)?sh( -[il])*$/.test(e.cmd)||e.cmd.includes('-exec /bin/sh')))alert_('Unusual sudo command','T1548.003','Medium','sudo'+e.user,'by '+e.user,1);
- if(e.act==='sudo'&&/\/etc\/g?shadow\b/.test(e.cmd)&&!/^\S*\/(ls|stat) /.test(e.cmd))alert_('Password hashes or private keys read','T1003.008','High','hash'+e.user,'by '+e.user,1);
- if(e.act==='user'&&!(e.uid<1000&&/nologin$|false$/.test(e.shell)))alert_('New user created','T1136','High','newuser','account '+e.user,1);
- if(e.act==='cron')alert_('New or changed cron job','T1053.003','Medium','cron','on web-1',1);
- if(e.act==='trunc')alert_('Logs cleared','T1070.002','High','logs','on web-1',1)}
-const fail=(ip,user)=>log({act:'fail',ip,user,line:`sshd[${1000+n}]: Failed password for ${user} from ${ip} port ${40000+n} ssh2`});
-const good=(ip,u)=>log({line:`sshd[${1000+n}]: Accepted publickey for ${u} from ${ip} port ${40000+n} ssh2`});
-const sudo=(user,cmd)=>log({act:'sudo',user,cmd,line:`sudo: ${user} : TTY=pts/0 ; USER=root ; COMMAND=${cmd}`});
-const user=(u,uid,shell)=>log({act:'user',user:u,uid,shell,line:`useradd[${1000+n}]: new user: name=${u}, UID=${uid}, shell=${shell}`});
-const skip=(ms,t)=>{now+=ms;put('gap',t)};
-const ip=()=>'203.0.113.'+(ipn=ipn%240+1);
-const A=[['Guess passwords fast',()=>{const a=ip();for(let i=0;i<30;i++){now+=1000;fail(a,'root')}}],
-['Guess once an hour',()=>{const a=ip();put('gap','One guess an hour, for 20 hours');for(let i=0;i<20;i++){now+=HOUR;fail(a,'deploy')}}],
-['Guess from many addresses',()=>{put('gap','12 addresses, one guess each, an hour apart');for(let i=0;i<12;i++){now+=HOUR;fail(ip(),'backup')}}],
-['Become root through find',()=>sudo('deploy','/usr/bin/find . -exec /bin/sh ;')],
-['Read the password hashes',()=>sudo('deploy','/usr/bin/cat /etc/shadow')],
-['Add a hidden user',()=>user('sysupd',1001,'/bin/bash')],
-['Plant a cron job',()=>log({act:'cron',line:'collector: file changed: /etc/cron.d/update'})],
-['Empty the log file',()=>log({act:'trunc',line:'collector: file emptied: /var/log/auth.log'})]];
-const O=[['Mistype a password 3 times',()=>{const a='192.0.2.'+(20+n%9);for(let i=0;i<3;i++){now+=4000;fail(a,'maria')}now+=5000;good(a,'maria')}],
-['Update packages',()=>{sudo('maria','/usr/bin/apt upgrade');now+=2000;user('redis',112,'/usr/sbin/nologin')}],
-['Open a root shell',()=>sudo('maria','/bin/bash')],['Add a new colleague',()=>user('jonas',1002,'/bin/bash')]];
-function draw(){const l=$('log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<60;
- l.innerHTML=lines.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');if(end||draw.go)l.scrollTop=l.scrollHeight;draw.go=0;
- $('cnt').textContent=inc.length===1?'1 incident':inc.length+' incidents';
- $('inc').innerHTML=inc.map(i=>`<li><b>${i.titles.map(esc).join(' + ')}</b><span>${i.tech}, ${esc(i.who)}</span><span><i class="lv" style="font-style:normal">${i.level}</i>, ${i.alerts} alert${i.alerts>1?'s':''} from ${i.events} log line${i.events>1?'s':''}</span></li>`).join('')||'<li><b>Nothing suspicious yet</b><span>Choose an attack above.</span></li>'}
-const idle=()=>{now+=3000+Math.random()*9000;pick([()=>good('192.0.2.'+(20+n%9),pick(['maria','deploy'])),()=>log({line:'CRON[812]: (root) CMD (run-parts /etc/cron.hourly)'}),()=>log({line:'systemd[1]: Started session for user maria.'})])()};
-function reset(){now=Date.now();ev=[];inc=[];lines=[];for(const k in from)delete from[k];for(let i=0;i<6;i++)idle()}
-const run=f=>{f();draw.go=1;draw()};
-for(const[id,xs]of[['atk',A],['ok',O]]){$(id).innerHTML=xs.map(x=>`<button>${x[0]}</button>`).join('');[...$(id).children].forEach((b,i)=>b.onclick=()=>run(xs[i][1]))}
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'};$('clear').onclick=()=>run(reset);
-$('res').innerHTML=[['Password guessing',1,1],['Becoming root through sudo',5,7],['New user accounts',4,5],['Cron jobs',2,2],['Clearing logs',3,4]].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]} of ${r[2]}</b><i class="bar"><i style="width:${r[1]/r[2]*100}%"></i></i></div>`).join('');
-reset();A[0][1]();run(O[0][1]);setInterval(()=>{if(!paused&&!document.hidden){idle();draw()}},2500);
-}</script></body></html>
+<title>Log-detect: real-time detection pipeline</title>
+<meta name="description" content="Attack a simulated Linux server and watch the project's real Sigma rules evaluate every log line. Kafka, Spring Boot, PostgreSQL.">
+<meta name="theme-color" content="#06070c">
+<link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="nav"><a class="logo" href="/">chehak<b>.</b></a>
+<nav class="pill"><a href="#console">Console</a><a href="#evade">Evade</a><a href="#pipeline">Pipeline</a><a href="#failure">Failure</a><a href="#rules">Rules</a><a href="#results">Results</a></nav>
+<a class="back" href="/work/log-detect">Case study</a></header>
+<main>
+<section class="hero"><div class="aurora" aria-hidden="true"></div>
+<div><h1>Log-detect</h1>
+<p class="lede">A real-time detection pipeline for Linux logs. Python collectors feed Kafka, a Spring Boot engine evaluates Sigma rules over event-time windows, and PostgreSQL turns alerts into incidents.</p>
+<ul class="chips"><li>Java 21</li><li>Spring Boot 4.2</li><li>Kafka 4.3</li><li>PostgreSQL 17</li><li>Python</li><li>Grafana 13</li><li>Terraform</li></ul></div>
+<div class="glass funnel"><p class="mono">28.4 days of a public SSH server's log</p><ol id="funnel"></ol></div></section>
+
+<section id="console"><h2>Attack the server</h2>
+<p class="lede">This console runs the project's own rule files through a JavaScript port of the Java engine. The logs are invented. Click any line to see how it was judged.</p>
+<div class="glass con">
+<div class="side"><p class="mono">Attacks</p><div id="atk"></div><p class="mono">Normal work</p><div id="ok"></div></div>
+<div class="mid"><div class="bar"><span class="mono">web-1 / logs.raw</span><span><button id="pause" class="sm">Pause</button><button id="reset" class="sm">Reset</button></span></div>
+<ul id="log" tabindex="0" aria-label="Log lines"></ul>
+<form id="cmd"><label for="c">deploy@web-1:~$ sudo</label><input id="c" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command, then Enter"><button class="sm">Run</button></form>
+<div class="try"><span class="mono">Try</span><button data-c="python3 -c 'import os; os.system(&quot;id&quot;)'">python3 -c …</button><button data-c="tar -cf /dev/null x --checkpoint-action=exec=sh">tar checkpoint</button><button data-c="chmod u+s /tmp/x">chmod u+s</button><button data-c="docker exec -it web sh">docker exec</button><button data-c="script -qc id">script -qc id (a known miss)</button></div></div>
+<div class="insp" id="insp" aria-live="off"></div>
+</div>
+<div class="incs"><p class="mono" id="cnt" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>#</th><th>Incident</th><th>Technique</th><th>Subject</th><th>Level</th><th class="n">Alerts</th><th class="n">Events</th><th>First to last event</th></tr></thead><tbody id="inc"></tbody></table></div></div>
+</section>
+
+<section id="evade"><h2>Now try not to get caught</h2>
+<p class="lede">Guess the root password for 24 hours. Set how patient you are and how many addresses you own. The three password rules judge every attempt.</p>
+<div class="glass ev"><div class="ctl">
+<label for="gap">Wait between guesses, per address<output id="gapo"></output></label><input type="range" id="gap" min="0" max="100" value="46">
+<label for="ips">Addresses used<output id="ipso"></output></label><input type="range" id="ips" min="1" max="20" value="4">
+<p class="verdict" id="verdict" aria-live="polite"></p></div>
+<div><div id="meters"></div><p class="note" id="evn"></p></div></div></section>
+
+<section id="pipeline"><h2>From log line to incident</h2>
+<p class="lede">Select a stage for the design decisions inside it.</p>
+<div class="arch" id="arch" role="group" aria-label="Pipeline stages"></div><div class="glass detail" id="detail" aria-live="polite"></div></section>
+
+<section id="failure"><h2>Break it in the middle of an attack</h2>
+<p class="lede">Ten failed logins arrive in two Kafka batches. An alert must come out exactly once, whatever dies on the way. This is a step-by-step model of the commit logic.</p>
+<div class="tabs" id="modes" role="group" aria-label="Failure to simulate"></div>
+<div class="fail"><div class="glass"><div class="cells" id="cells"></div><dl class="state" id="state"></dl><p class="verdict" id="fv" aria-live="polite"></p></div><ol class="glass trace" id="trace"></ol></div>
+<div class="two"><figure class="glass"><figcaption class="mono">DetectorListener.java, shortened</figcaption><pre id="code1"></pre></figure><figure class="glass"><figcaption class="mono">IncidentStore.java: join an open incident</figcaption><pre id="code2"></pre></figure></div></section>
+
+<section id="rules"><h2>The rules, as shipped</h2>
+<p class="lede">Sigma YAML, read at start-up. A modifier the engine doesn't support stops it, so no rule looks active while matching nothing.</p>
+<div class="glass rl"><div id="files" class="files"></div><pre id="yaml" tabindex="0"></pre></div></section>
+
+<section id="results"><h2>What was measured</h2>
+<p class="lede">Real attacks against sshd, sudo and cron in an isolated lab. Each square is one attack; hover or tap it.</p>
+<div class="glass"><div class="mxh"><span></span><span class="mono">Rules were built with these</span><span class="mono">Rules were frozen first</span></div><div id="mx"></div><p class="read" id="read" aria-live="polite"></p>
+<div class="key"><span><i class="cell"></i>Caught</span><span><i class="cell miss">×</i>Missed</span></div></div>
+<div class="glass scroll"><table class="load"><thead><tr><th>Load profile</th><th class="n">Events</th><th class="n">Events / s</th><th class="n">Median alert delay</th><th class="n">Longest delay</th><th class="n">Planted attacks found</th></tr></thead><tbody id="load"></tbody></table></div>
+<p class="note">All on one laptop, in Docker, not on a company network. The author of the unseen attacks had read the rules, so that score shows where the rules are weak, not how many real attacks they would catch.</p>
+<h3>What still gets past</h3>
+<ul class="gaps"><li><b>sudo script, sudo sed</b>They start a shell without naming one on the command line, and the rule only sees the command line.</li><li><b>A fake package account</b>System UID and no login shell looks the same as an account made by a package.</li><li><b>chmod 000 on auth.log</b>The collector already holds the file open, so it notices nothing.</li><li><b>A forged heartbeat</b>Someone with root can stop the collector and send its heartbeats themselves.</li></ul></section>
+</main>
+<footer><a href="/work/log-detect">Read the case study</a><span>Public log: <a href="https://zenodo.org/records/8196385">Loghub SSH dataset</a>, CC BY 4.0</span></footer>
+<script type="module" src="page.js"></script>
+</body></html>

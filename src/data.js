@@ -153,7 +153,7 @@ export const projects = [
     tags: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL', 'Python', 'Grafana', 'Docker', 'Terraform'],
     hue: 165,
     image: '/work/log-detect.jpg',
-    imageNote: 'Interactive demo · invented logs, simplified rules',
+    imageNote: 'Interactive demo · invented logs, the real rules',
     summary:
       'Collects Linux logs, checks them against detection rules in real time and groups the alerts into incidents.',
     meta: { role: 'Backend & detection engineering', status: 'Working, tested in a lab', type: 'Security platform', stack: ['Spring Boot', 'Kafka', 'PostgreSQL'] },
