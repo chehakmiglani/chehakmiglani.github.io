@@ -149,7 +149,7 @@ export const projects = [
     approach: 'A paired benchmark that asks each question in 5 number styles and 3 table formats, plus small models trained from scratch and number encodings added to an existing model.',
     outcome: 'Indian digit grouping was the least accurate style for existing models, but the best at rupee-to-crore conversion for models trained on it: 99.4%, against 26.7% for GPT-4-style grouping.',
     methodology:
-      'Study 1 tests 4 open models without training. Study 2 trains 12 small GPTs that differ only in how digits are grouped. Study 3 adds published number encodings to Qwen2.5-0.5B with LoRA; replacing digits with a single token cut accuracy from 64% to about 33%. My own encoding did not beat the existing ones, and the paper says so. The models are small and the data covers 15 stocks.',
+      'Study 1 tests 4 open models without training. Study 2 trains 12 small GPTs that differ only in how digits are grouped. Study 3 adds published number encodings to Qwen2.5-0.5B with LoRA; replacing digits with a single token cut accuracy from 62% to 30–32%, averaged over three training runs, and longer training did not fix it. My own encoding did not beat the existing ones, and the paper says so. The models are small and the data covers 15 stocks.',
     metrics: ['14,400 zero-shot predictions', '12 models trained from scratch', '6 encoding methods compared', '133 automated tests'],
     flow: ['Build benchmark', 'Test open models', 'Train from scratch', 'Compare encodings', 'Test significance'],
   },

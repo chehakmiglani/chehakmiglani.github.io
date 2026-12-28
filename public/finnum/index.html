@@ -50,7 +50,7 @@ td:first-child { width:210px } td:last-child, th:last-child { text-align:right; 
   <header>
     <div><h1>How should language models read market numbers?</h1>
     <p class="muted">Explore the results of FinNum, a benchmark and three studies using real NSE prices</p></div>
-    <p class="muted"><a href="https://github.com/chehakmiglani/finnum/blob/main/paper/FinNum_draft.pdf">Draft paper</a> · <a href="https://github.com/chehakmiglani/finnum">Source code</a> · <a href="/work/finnum">Case study</a></p>
+    <p class="muted"><a href="FinNum_draft.pdf">Draft paper</a> · <a href="https://github.com/chehakmiglani/finnum">Source code</a> · <a href="/work/finnum">Case study</a></p>
   </header>
 
   <section class="card">
@@ -84,19 +84,20 @@ td:first-child { width:210px } td:last-child, th:last-child { text-align:right; 
 
   <section class="card">
     <h2>Study 3: does turning a number into one token help?</h2>
-    <p>Six methods were added to the same model, Qwen2.5-0.5B, and trained on the same questions.</p>
+    <p>Six methods were added to the same model, Qwen2.5-0.5B, and trained on the same questions. Each method was trained three times.</p>
     <div class="controls">
       <label>Question <select id="t3"></select></label><label>Number style <select id="y3"></select></label>
       <label>Scoring <select id="c3"><option value="5">Accept near-correct answers</option><option value="6">Exact answers only</option></select></label>
     </div>
-    <div class="legend"><span><i></i>Keeps the digits</span><span><i class="g"></i>Replaces them with one token</span></div>
+    <div class="legend"><span><i></i>Keeps the digits</span><span><i class="g"></i>Replaces them with one token</span><span><i class="d"></i>One run</span></div>
     <table><thead><tr><th>Method</th><th>Accuracy</th><th>Tokens per prompt</th></tr></thead><tbody id="r3"></tbody></table>
     <p class="say" id="s3" role="status"></p>
+    <p>Would more training fix it? FoNE was also trained ten times longer, in one run. It then gave the exact price in 1.3% of table lookups, although 33% of its answers were within 1% of it. With a single number and no table, FoNE learned to copy 89% of prices exactly after 54,000 practice examples. The number can be read back, but the model did not learn to do that inside a table.</p>
   </section>
 
   <section class="card">
     <h2>Before you draw conclusions</h2>
-    <p>The models are small, and the data covers 15 stocks in one market. Narrow filters leave few questions, so differences of a few points are often chance. In Study 1, each model’s results were tested against plain digits in a CSV table. Only two were significantly different, both for Phi-3.5-mini reading Markdown tables. Study 3 used one training run per method. The paper is a draft and has not been peer reviewed.</p>
+    <p>The models are small, and the data covers 15 stocks in one market. Narrow filters leave few questions, so differences of a few points are often chance. In Study 1, each model’s results were tested against plain digits in a CSV table. Only two were significantly different, both for Phi-3.5-mini reading Markdown tables. Study 3 trained each method three times, but its longer training and copying tests used one run each. The paper is a draft and has not been peer reviewed.</p>
     <p>“Near-correct” means within 1% for averages and within 0.5 percentage points for percentage changes. Study 1 always uses this scoring.</p>
   </section>
 </div>
@@ -158,10 +159,10 @@ function two() {
 }
 function three() {
   const t = D.tasks.indexOf($('t3').value), y = D.styles.indexOf($('y3').value), col = +$('c3').value
-  const rows = D.study3.methods.map((k, i) => ({ k, name: METHOD[k], ...total(D.study3.cells, x => x[0] === i && (t < 0 || x[1] === t) && (y < 0 || x[2] === y), col) }))
-  $('r3').innerHTML = rows.map(r => row(r.name, r.acc, Math.round(r.tok) + ' tokens', r.k !== 'text' && r.k !== 'value_prefix')).join('')
+  const rows = D.study3.methods.map((k, i) => ({ k, name: METHOD[k], ...total(D.study3.runs.flat(), x => x[0] === i && (t < 0 || x[1] === t) && (y < 0 || x[2] === y), col), v: D.study3.runs.map(r => total(r, x => x[0] === i && (t < 0 || x[1] === t) && (y < 0 || x[2] === y), col).acc) }))
+  $('r3').innerHTML = rows.map(r => row(r.name, r.acc, Math.round(r.tok) + ' tokens', r.k !== 'text' && r.k !== 'value_prefix', r.v)).join('')
   const why = { lookup: ' A model that sees one token instead of the digits has nothing to copy back.', pct_change: ' No method really solved this: the models kept repeating a few fixed answers.' }[$('t3').value] || ''
-  $('s3').textContent = `${range(rows)}${why} Each bar covers ${rows[0].n.toLocaleString('en-IN')} prompts.${chance($('t3').value)}`
+  $('s3').textContent = `${range(rows)}${why} Each bar averages three runs of ${(rows[0].n / 3).toLocaleString('en-IN')} prompts.${chance($('t3').value)}`
 }
 
 $('n').oninput = numbers; numbers()
