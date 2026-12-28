@@ -133,6 +133,27 @@ export const projects = [
     flow: ['Extract', 'Clean', 'Load & model', 'Detect anomalies', 'Report'],
   },
   {
+    slug: 'log-detect',
+    name: 'Log-detect',
+    category: 'Security Engineering',
+    tags: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL', 'Python', 'Grafana', 'Docker', 'Terraform'],
+    hue: 165,
+    image: '/work/log-detect.jpg',
+    imageNote: 'Interactive demo · invented logs, simplified rules',
+    summary:
+      'Collects Linux logs, checks them against detection rules in real time and groups the alerts into incidents.',
+    meta: { role: 'Backend & detection engineering', status: 'Working, tested in a lab', type: 'Security platform', stack: ['Spring Boot', 'Kafka', 'PostgreSQL'] },
+    live: 'https://chehakmiglani.github.io/log-detect/', // static demo in public/log-detect; source: that repo's page/
+    code: '',
+    challenge: 'A break-in leaves a few lines among hundreds of thousands, and a tool that raises too many false alarms soon gets ignored.',
+    approach: 'A Python collector sends logs through Kafka to a Spring Boot detector that runs Sigma-style rules over time windows, then stores alerts as incidents for a Grafana dashboard.',
+    outcome: 'Caught 15 of 19 attacks the rules were not tuned on, with no false alarms in 18 normal activities or in 28 days of public logs from a real SSH server.',
+    methodology:
+      'Real attacks run against a deliberately weak machine in an isolated lab: password guessing, sudo abuse, hidden accounts, cron jobs and cleared logs. The rules were frozen before the unseen test, and the misses are documented. Killing the detector or stopping the database in the middle of an attack still gave exactly one alert, and a host that goes silent raises an alert too. Results come from one computer, not from a company network.',
+    metrics: ['29 of 29 known attacks caught', '15 of 19 unseen attacks caught', '43,788 events per second in a burst', '123 automated tests'],
+    flow: ['Collect logs', 'Stream with Kafka', 'Match rules', 'Group incidents', 'Dashboard'],
+  },
+  {
     slug: 'finnum',
     name: 'FinNum',
     category: 'LLM Research',
