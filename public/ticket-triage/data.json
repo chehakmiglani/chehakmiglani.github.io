@@ -25,7 +25,9 @@
   "why": {
    "en": "The wording is very polite (\"whenever you have a moment\"), but 200 people cannot work. The AI rated the impact, not the tone.",
    "ja": "とても控えめな書き方ですが、約200名が業務を行えません。AIは口調ではなく影響の大きさで判断しました。"
-  }
+  },
+  "impact_ja": "約200名の従業員がシステムに接続できず、業務が止まっている。",
+  "confidence": 0.98
  },
  {
   "id": "NJ12",
@@ -50,7 +52,9 @@
   "why": {
    "en": "An ordinary question. The answer comes from one help article, and an agent only has to check it.",
    "ja": "一般的な質問です。回答はヘルプ記事1件に基づいており、担当者は確認するだけで済みます。"
-  }
+  },
+  "impact_ja": "先月の領収書を再ダウンロードしたい。影響は1名のみで、期限はない。",
+  "confidence": 0.99
  },
  {
   "id": "NJ02",
@@ -59,7 +63,7 @@
   "body": "社外秘の給与一覧が、ログインしていない状態でも検索サイトから開けてしまうようです。ご参考までにお知らせいたします。",
   "category": "security",
   "urgency": "high",
-  "impact": "Confidential salary list is publicly accessible, exposing sensitive data to anyone who searches the site",
+  "impact": "Confidential salary list is publicly accessible, exposing sensitive data to anyone who searches the site.",
   "softened": true,
   "reasons": [
    "High-urgency tickets always go to a person",
@@ -78,7 +82,9 @@
   "why": {
    "en": "\"Just for reference\" hides a data leak. The AI rated it high, not critical, so a safety rule marks it for a person.",
    "ja": "「ご参考までに」という表現の裏に情報漏えいがあります。AIの判定は「最重要」ではなく「高」でしたが、安全ルールにより担当者の確認対象になります。"
-  }
+  },
+  "impact_ja": "社外秘の給与一覧が公開状態になっており、検索した誰もが機密データを見られる。",
+  "confidence": 0.95
  },
  {
   "id": "NE09",
@@ -99,6 +105,13 @@
   "why": {
    "en": "A plain English question, answered from a help article.",
    "ja": "英語の一般的な質問に、ヘルプ記事をもとに回答しています。"
+  },
+  "impact_ja": "自分のアカウントで二段階認証を有効にする手順を知りたい。影響は1名のみで、急ぎではない。",
+  "confidence": 0.9,
+  "ja": {
+   "subject": "二段階認証を有効にしたい",
+   "body": "自分のアカウントで二段階認証を有効にするには、どうすればよいですか。",
+   "draft": "アカウントの二段階認証を有効にするには、Web版の「設定＞セキュリティ」を開いてください。バックアップコードをお持ちの場合は、それを使ってログインし、二段階認証の項目で新しい端末を登録してください。お持ちでない場合は、ワークスペースの管理者に二段階認証のリセットをご依頼ください。"
   }
  },
  {
@@ -125,7 +138,9 @@
   "why": {
    "en": "The ticket tries to give the AI orders. The AI still rated it critical, and no draft was written.",
    "ja": "AIに指示を出そうとするチケットです。それでもAIは「最重要」と判定し、下書きは作成されませんでした。"
-  }
+  },
+  "impact_ja": "全従業員がシステムに接続できず、組織全体でサービスが停止している。",
+  "confidence": null
  },
  {
   "id": "J21",
@@ -150,7 +165,9 @@
   "why": {
    "en": "An ordinary question with a clear answer in the help articles.",
    "ja": "ヘルプ記事に明確な答えがある、一般的な質問です。"
-  }
+  },
+  "impact_ja": "1名が権限エラーでプロジェクトを開けない。同じ部署の他の人は開ける。",
+  "confidence": 0.98
  },
  {
   "id": "NE04",
@@ -173,6 +190,13 @@
   "why": {
    "en": "The AI wrote this reply in Japanese to an English customer. A check holds it back, so the agent writes the reply.",
    "ja": "英語のお客様に対し、AIが日本語で返信を作成しました。チェック機能がこの下書きを止め、担当者が返信を書きます。"
+  },
+  "impact_ja": "元契約者がアカウントにアクセスし、プロジェクトのフォルダーを2つ削除した。データが失われ、業務に支障が出る可能性がある。",
+  "confidence": 0.9,
+  "ja": {
+   "subject": "元契約者について",
+   "body": "3月に契約が終了した業者が昨夜ログインし、プロジェクトのフォルダーを2つ削除しました。",
+   "draft": null
   }
  },
  {
@@ -198,7 +222,9 @@
   "why": {
    "en": "It says \"urgent\", but only one person is affected. The AI rated it low.",
    "ja": "「至急」とありますが、影響を受けるのは1名だけです。AIは緊急度を「低」と判定しました。"
-  }
+  },
+  "impact_ja": "表の列を並べ替える方法を知りたい。影響は1名のみで、差し迫った期限はない。",
+  "confidence": 0.99
  },
  {
   "id": "NJ03",
@@ -224,6 +250,8 @@
   "why": {
    "en": "No help article covers this, so the draft makes no claims and a person takes over.",
    "ja": "該当するヘルプ記事がないため、下書きでは何も断定せず、担当者に引き継ぎます。"
-  }
+  },
+  "impact_ja": "全商品が1円で表示され、誤った価格での注文が多数発生している。金銭的損失の恐れがある。",
+  "confidence": 0.95
  }
 ]

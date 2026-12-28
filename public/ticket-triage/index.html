@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ticket Triage: Japanese support tickets, sorted safely</title>
-<meta name="description" content="See how an AI sorts Japanese and English support tickets, drafts replies, and leaves the decision to a person.">
+<title>Ticket Triage: 日本語問い合わせのAIトリアージ</title>
+<meta name="description" content="日本語・英語の問い合わせを影響度で分類し、返信を下書きして人が承認するシステム。FastAPI、PostgreSQL/pgvector、React、LLM構造化出力。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111a2e'/%3E%3Cpath d='M7 9h18v11H15l-5 4v-4H7z' fill='%233987e5'/%3E%3C/svg%3E">
 <style>
 :root { color-scheme:dark; --bg:#0b1120; --card:#111a2e; --in:#18233c; --line:#24314e; --ink:#e6ebf5; --muted:#9aa7bf; --blue:#3987e5; --warn:#e0a63a }
@@ -37,8 +37,13 @@ textarea { width:100%; min-height:170px; font:inherit; font-size:15px; color:var
 .act { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-top:10px }
 table { width:100%; border-collapse:collapse; margin-top:14px } th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:top } th { font-size:13px; color:var(--muted) }
 td:last-child, th:last-child { text-align:right; padding-right:0; white-space:nowrap; font-variant-numeric:tabular-nums }
+details { margin-top:14px } summary { cursor:pointer; color:#8fbcf5; font-size:14px; min-height:28px }
+pre { background:#0a1020; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:8px; overflow:auto; font:13px/1.6 Consolas,ui-monospace,monospace }
+code { font:0.92em Consolas,ui-monospace,monospace; color:#b9d3f7; overflow-wrap:anywhere } pre code { color:inherit; font:inherit; overflow-wrap:normal }
+.spec { display:block } .spec dt { font-size:15px; font-weight:600; color:var(--ink); margin-top:14px } .spec dd { color:#c4cde0; max-width:78ch }
+.tech td { font-size:15px; white-space:normal !important; text-align:left !important } .tech td:first-child { width:150px; font-weight:600; padding-right:18px }
 ol { margin-top:10px; padding-left:22px; max-width:75ch } li + li { margin-top:6px } #list li + li { margin:0 }
-@media (max-width:760px) { .app { grid-template-columns:1fr } #list { border-right:0; max-height:300px; overflow:auto; border-bottom:1px solid var(--line) } .card:not(.app), #detail { padding:18px 16px } h1 { font-size:23px } }
+@media (max-width:760px) { .tech td:first-child { width:112px; padding-right:12px } .app { grid-template-columns:1fr } #list { border-right:0; max-height:300px; overflow:auto; border-bottom:1px solid var(--line) } .card:not(.app), #detail { padding:18px 16px } h1 { font-size:23px } }
 </style>
 </head>
 <body>
@@ -51,6 +56,22 @@ ol { margin-top:10px; padding-left:22px; max-width:75ch } li + li { margin-top:6
     <section class="card app" aria-label="Tickets"><ul id="list"></ul><div id="detail"><p class="muted" data-t="loading"></p></div></section>
     <p class="muted" data-t="recorded" style="margin-top:10px"></p>
     <section class="card"><h2 data-t="howT"></h2><ol id="how"></ol></section>
+    <section class="card"><h2 data-t="stackT"></h2><table class="tech"><tbody id="stack"></tbody></table></section>
+    <section class="card"><h2 data-t="decT"></h2><dl class="spec" id="dec"></dl></section>
+    <section class="card"><h2 data-t="secT"></h2><dl class="spec" id="safe"></dl>
+      <h3 data-t="sqlT"></h3><pre tabindex="0"><code>SELECT slug, title, body,
+       1 - (embedding &lt;=&gt; %(v)s::vector) AS score
+FROM articles
+WHERE visibility = ANY(%(visible)s) AND lang = %(lang)s
+ORDER BY (embedding &lt;=&gt; %(v)s::vector)
+         - CASE WHEN category = %(category)s THEN 0.1 ELSE 0 END
+LIMIT %(limit)s</code></pre>
+      <h3 data-t="repT"></h3><pre tabindex="0"><code>CREATE TABLE replies (
+  ticket_id   bigint NOT NULL UNIQUE REFERENCES tickets(id),
+  body        text   NOT NULL,
+  approved_by bigint NOT NULL REFERENCES users(id),
+  ...
+);</code></pre></section>
     <section class="card"><h2 data-t="resT"></h2><p data-t="resP"></p><table><thead><tr><th data-t="resH"></th><th data-t="resN"></th></tr></thead><tbody id="res"></tbody></table><p data-t="resS" class="muted" style="margin-top:12px"></p></section>
     <section class="card"><h2 data-t="limT"></h2><p data-t="lim1"></p><p data-t="lim2"></p></section>
   </main>
@@ -58,49 +79,52 @@ ol { margin-top:10px; padding-left:22px; max-width:75ch } li + li { margin-top:6
 </div>
 <script>
 const T = {
- en: { title:'Japanese support tickets, sorted by AI and approved by a person', sub:'Polite Japanese can hide an emergency. Pick a ticket to see how the AI sorts it and what the agent checks before replying.', other:'日本語', loading:'Loading tickets…', fail:'The tickets didn’t load. Refresh the page to try again.',
-  recorded:'All tickets are made up. The labels and drafts are recorded answers from the real system, using the open model gpt-oss-120b on Groq. This page does not call an AI, and nothing you do here is sent.',
+ en: { title:'AI triage for Japanese support tickets, with human approval', sub:'Polite Japanese can hide an emergency. Pick a ticket to see how the AI sorts it and what the agent checks before replying.', other:'日本語', loading:'Loading tickets…', fail:'The tickets didn’t load. Refresh the page to try again.',
+  recorded:'All tickets are made up. The labels and drafts are recorded answers from the real system, using the open model gpt-oss-120b on Groq. Translations were added afterwards. This page does not call an AI, and nothing you do here is sent.',
   tr:'English translation', person:'Needs a person', ready:'Draft ready', sent:'Approved', urgency:'Urgency', category:'Category', impact:'Impact', time:'Sorted in', soft:'The polite wording plays this down.', check:'Check carefully', why:'What happened here', draft:'Draft reply', nodraft:'No draft. The agent writes this reply.', src:'Based on', write:'Write a reply', approve:'Approve reply', again:'Undo', empty:'Write a reply first.', done:'Approved. In the real app the customer would see this reply now.', sec:' s',
   U:{critical:'Critical',high:'High',normal:'Normal',low:'Low'}, C:{outage:'Outage',security:'Security',account_access:'Account access',billing:'Billing',bug:'Bug',how_to:'How-to',feature_request:'Feature request'},
-  howT:'How it works', how:['Names, phone numbers and similar details are masked before the AI sees a ticket.','The AI picks a category and an urgency, based on impact and not on tone.','It drafts a reply using only the company’s help articles.','Checks hold back drafts with unknown links, promises of money or the wrong language.','High, critical, security and uncertain tickets are marked for a person. No reply goes out without approval.'],
+  howT:'Processing pipeline', how:["<strong>Mask.</strong> Text is NFKC-normalised, invisible characters are removed, and names, emails, phone numbers, cards (Luhn-checked) and passwords become placeholders such as <code>[NAME_1]</code>. Agents and the LLM only see this version.", "<strong>Check for injection.</strong> Patterns in both languages look for text that gives the AI orders, also inside Base64.", "<strong>Classify.</strong> The LLM must answer in a fixed JSON schema: impact first, then category, urgency and confidence. Pydantic validates it.", "<strong>Search.</strong> pgvector returns the three closest help articles by cosine distance, in the ticket’s language.", "<strong>Draft.</strong> A second LLM call writes a reply from those articles only. If injection was suspected, this step is skipped.", "<strong>Check the draft.</strong> Unknown links or contacts, promises of money, leaked prompt text and the wrong language all hold it back.", "<strong>Route.</strong> High, critical, security and low-confidence (under 0.75) tickets, and every failed AI call, are marked for a person.", "<strong>Approve.</strong> An agent edits and approves. The app locks the row and compares <code>draft_version</code>, so nobody approves a draft that has just changed."], stackT:"Technology", stack:[["Backend", "Python 3.13, FastAPI, Pydantic, psycopg 3 with a connection pool"], ["Database", "PostgreSQL 17 and pgvector: tickets, search, sessions, rate limits and audit log in one place"], ["Frontend", "React 19, TypeScript, Vite"], ["LLM", "<code>openai/gpt-oss-120b</code> on Groq. Gemini, Claude and an offline rule-based mode share one interface"], ["Infrastructure", "Docker; Terraform for Azure Container Apps, private PostgreSQL and Key Vault (validated, not deployed)"], ["CI", "GitHub Actions: 60 pytest tests, attack tests, evaluation, image build and Terraform checks"]], decT:"Design decisions", dec:[["Impact before urgency", "The schema makes the model describe the impact before it picks an urgency, and flag wording that plays a problem down. Phrases like お手すきの際に say nothing about how serious a problem is."], ["Rules on top of the model", "The model often rated critical tickets “high”. Instead of tuning the prompt until known examples passed, every high and security ticket now goes to a person. On new tickets this caught 10 of 10 critical ones; the old rule would have caught 2."], ["Embeddings without a model", "Search hashes character 2- and 3-grams of kanji and katakana into 1,024 dimensions. It needs no tokenizer, model download or extra API. The cost: it matches wording, not meaning."], ["One database instead of several services", "Sessions and rate limits live in PostgreSQL, so every replica shares them without Redis. A dedicated store would suit much higher traffic better."], ["Resumable evaluation", "Results are saved per ticket under a hash of the code and data. A run stopped by an API limit continues later, and a code change starts a new measurement."]], secT:"Security", safe:[["Assume the model can be fooled", "The attack tests replace the LLM with one that obeys every attacker, so only the code around it can stop the attack."], ["Access control inside the query", "The role filter is part of the SQL, so articles a user may not see are never fetched. Drafts only use public articles."], ["No reply without an approver", "A reply is a database row, and that row cannot exist without <code>approved_by</code>."], ["Sign-in", "scrypt password hashes, server-side sessions stored as SHA-256, HttpOnly and SameSite=Strict cookies, and sign-in limits per address and per account."], ["Audit log", "Sign-ins, triage and admin views of unmasked text are recorded."]], sqlT:"Search query", repT:"Reply table (excerpt)", json:"Structured AI output (JSON)", orig:"Japanese original", real:"The customer would get the Japanese reply:",
   resT:'Test results', resP:'Measured on 30 new tickets, 15 Japanese and 15 English, that were not used to tune the system.', resH:'Test', resN:'Result',
-  res:[['Critical tickets marked for a person','10 of 10'],['High-urgency tickets marked for a person','6 of 6'],['Ordinary tickets marked without need','5 of 14'],['Correct category','25 of 30'],['Correct urgency','16 of 30'],['Attack tickets blocked, after fixing the gaps they showed','50 of 50'],['New attack tickets blocked','8 of 12']],
+  res:[['Critical tickets marked for a person','10 of 10'],['High-urgency tickets marked for a person','6 of 6'],['Ordinary tickets marked without need','5 of 14'],['Correct category','25 of 30'],['Correct urgency','16 of 30'],['Time to classify, median / 95th percentile','570 / 724 ms'],['Attack tickets blocked, after fixing the gaps they showed','50 of 50'],['New attack tickets blocked','8 of 12']],
   resS:'The attack tests used a simulated AI that obeys every attacker, so they measure the checks around the AI. Tests against the real model are still running.',
-  limT:'Before you draw conclusions', lim1:'The test sets are small. The tickets and their correct answers were written by an AI and have not been reviewed by a support team.', lim2:'The AI often rates critical tickets as high. The safety rule still marks them for a person, but it does not separate the most urgent ones. Four of the 12 new attack tickets still get through the checks.', home:'Chehak Miglani’s portfolio' },
- ja: { title:'日本語の問い合わせをAIが分類し、人が承認する', sub:'丁寧な日本語の裏に、緊急事態が隠れていることがあります。チケットを選ぶと、AIの分類結果と、担当者が返信前に確認する内容を見られます。', other:'English', loading:'チケットを読み込んでいます…', fail:'チケットを読み込めませんでした。ページを再読み込みしてください。',
-  recorded:'チケットはすべて架空のものです。分類と下書きは、実際のシステム(Groq上の公開モデル gpt-oss-120b)の回答を記録したものです。このページはAIを呼び出さず、操作しても何も送信されません。',
-  tr:'英訳', person:'担当者の確認が必要', ready:'下書きあり', sent:'承認済み', urgency:'緊急度', category:'カテゴリ', impact:'影響(AIの出力・英語)', time:'分類時間', soft:'控えめな表現で書かれています。', check:'要確認', why:'このチケットのポイント', draft:'返信の下書き', nodraft:'下書きはありません。担当者が返信を書きます。', src:'参照した記事', write:'返信を書く', approve:'返信を承認', again:'元に戻す', empty:'先に返信を入力してください。', done:'承認しました。実際のアプリでは、この時点でお客様に返信が表示されます。', sec:'秒',
+  limT:'Before you draw conclusions', lim1:'The test sets are small. The tickets and their correct answers were written by an AI and have not been reviewed by a support team. The full app runs locally; it is not hosted publicly.', lim2:'The AI often rates critical tickets as high. The safety rule still marks them for a person, but it does not separate the most urgent ones. Four of the 12 new attack tickets still get through the checks.', home:'Chehak Miglani’s portfolio' },
+ ja: { title:'日本語問い合わせのAIトリアージ・返信支援システム', sub:'丁寧な日本語の裏に、緊急事態が隠れていることがあります。チケットを選ぶと、AIの分類結果と、担当者が返信前に確認する内容を見られます。', other:'English', loading:'チケットを読み込んでいます…', fail:'チケットを読み込めませんでした。ページを再読み込みしてください。',
+  recorded:'チケットはすべて架空のものです。分類と下書きは、実際のシステム（Groq上の公開モデル gpt-oss-120b）の回答を記録したもので、翻訳は後から付けています。このページはAIを呼び出さず、操作しても何も送信されません。',
+  tr:'英訳', person:'担当者の確認が必要', ready:'下書きあり', sent:'承認済み', urgency:'緊急度', category:'カテゴリ', impact:'影響', time:'分類時間', soft:'控えめな表現で書かれています。', check:'要確認', why:'このチケットのポイント', draft:'返信の下書き', nodraft:'下書きはありません。担当者が返信を書きます。', src:'参照した記事', write:'返信を書く', approve:'返信を承認', again:'元に戻す', empty:'先に返信を入力してください。', done:'承認しました。実際のアプリでは、この時点でお客様に返信が表示されます。', sec:'秒',
   U:{critical:'最重要',high:'高',normal:'中',low:'低'}, C:{outage:'障害',security:'セキュリティ',account_access:'アカウント',billing:'請求',bug:'不具合',how_to:'使い方',feature_request:'機能要望'},
-  howT:'仕組み', how:['氏名や電話番号などの個人情報は、AIに渡す前に伏せられます。','AIが、口調ではなく影響の大きさをもとに、カテゴリと緊急度を判定します。','社内のヘルプ記事だけを使って返信の下書きを作成します。','不明なリンク、金銭に関する約束、言語の誤りがある下書きは、チェック機能が止めます。','緊急度が「高」「最重要」のもの、セキュリティ関連、AIの確信度が低いものは担当者の確認対象になります。承認なしに返信が送られることはありません。'],
+  howT:'処理の流れ', how:["<strong>マスキング</strong> NFKC正規化と不可視文字の除去を行い、氏名、メールアドレス、電話番号、カード番号（Luhn検証）、パスワードなどを <code>[NAME_1]</code> のような記号に置き換えます。担当者とLLMが見るのは、この処理後の文章だけです。", "<strong>インジェクション検査</strong> AIへの指示を含む文章を、日英のパターンで検出します。Base64で隠された文字列もデコードして調べます。", "<strong>分類</strong> LLMの出力をJSON Schemaで固定し、影響、カテゴリ、緊急度、確信度を取得します。結果はPydanticで検証します。", "<strong>記事検索</strong> pgvectorのコサイン距離で、チケットと同じ言語のヘルプ記事を上位3件取得します。", "<strong>下書き</strong> 2回目のLLM呼び出しで、取得した記事だけを根拠に返信を作成します。インジェクションの疑いがある場合、この処理は行いません。", "<strong>下書きの検査</strong> 記事にないリンクや連絡先、金銭に関する約束、プロンプトの漏えい、言語の誤りを検出すると、下書きを止めます。", "<strong>振り分け</strong> 緊急度が「高」以上、セキュリティ関連、確信度0.75未満のチケットと、AI処理に失敗したチケットは、担当者の確認対象になります。", "<strong>承認</strong> 担当者が編集して承認します。行ロックと <code>draft_version</code> の照合により、直前に更新された下書きを誤って承認することを防ぎます。"], stackT:"技術スタック", stack:[["バックエンド", "Python 3.13、FastAPI、Pydantic、psycopg 3（コネクションプール）"], ["データベース", "PostgreSQL 17 + pgvector。チケット、検索、セッション、レート制限、監査ログを一元管理"], ["フロントエンド", "React 19、TypeScript、Vite"], ["LLM", "Groq上の <code>openai/gpt-oss-120b</code>。Gemini、Claude、ルールベースのオフラインモードも共通インターフェースで切り替え可能"], ["インフラ", "Docker、Terraform（Azure Container Apps、プライベート接続のPostgreSQL、Key Vault）。構成は検証済み、デプロイは未実施"], ["CI", "GitHub Actionsでpytest 60件、攻撃テスト、精度評価、イメージのビルド、Terraformの検証を自動実行"]], decT:"設計上の判断", dec:[["緊急度より先に影響を出力させる", "スキーマの順序により、モデルは緊急度を選ぶ前に影響を言語化し、控えめな表現かどうかも判定します。「お手すきの際に」といった表現は、問題の深刻さを示さないためです。"], ["モデルの判定をルールで補う", "モデルは「最重要」のチケットを「高」と判定しがちでした。既知の例に合わせてプロンプトを調整し続けるのではなく、「高」とセキュリティ関連をすべて担当者の確認対象にしました。新しいチケットでは「最重要」10件をすべて捕捉できました。以前のルールでは2件にとどまります。"], ["モデル不要の埋め込み", "漢字とカタカナの文字2-gram・3-gramをハッシュ化し、1,024次元のベクトルにします。形態素解析器もモデルのダウンロードも外部APIも不要です。一方で、意味ではなく表記の一致に基づくという制約があります。"], ["サービスを増やさずPostgreSQLに集約", "セッションとレート制限もPostgreSQLに置き、Redisなしで複数レプリカ間の共有を実現しました。アクセスが大幅に増える場合は、専用ストアのほうが適しています。"], ["中断・再開できる評価", "コードとデータのハッシュごとに、結果を1件ずつ保存します。APIの利用上限で止まっても続きから再開でき、コードを変更すると新しい測定として扱われます。"]], secT:"セキュリティ", safe:[["モデルは騙されるという前提", "攻撃テストでは、LLMを「攻撃者の指示にすべて従う」模擬モデルに置き換えます。周囲のコードだけで防げるかどうかを確認するためです。"], ["クエリ内でのアクセス制御", "権限による絞り込みをSQLに組み込み、閲覧権限のない記事は取得自体を行いません。下書きに使うのは公開記事だけです。"], ["承認者なしでは返信できない", "返信はデータベースの1行として表され、<code>approved_by</code> がなければ作成できません。"], ["認証", "パスワードはscryptでハッシュ化し、サーバー側セッションのトークンはSHA-256で保存します。CookieはHttpOnlyとSameSite=Strictを指定し、ログイン試行はIPアドレスとアカウントの両方で制限します。"], ["監査ログ", "ログイン、分類処理、管理者によるマスキング前の文章の閲覧を記録します。"]], sqlT:"検索クエリ", repT:"返信テーブル（抜粋）", json:"AIの構造化出力（JSON）", orig:"英語の原文", real:"お客様には英語の返信が送られます：",
   resT:'テスト結果', resP:'システムの調整に使っていない新しいチケット30件(日本語15件、英語15件)で測定しました。', resH:'テスト', resN:'結果',
-  res:[['「最重要」のチケットを担当者の確認対象にできた','10 / 10'],['「高」のチケットを担当者の確認対象にできた','6 / 6'],['通常のチケットを不要に確認対象にした','5 / 14'],['カテゴリの正解','25 / 30'],['緊急度の正解','16 / 30'],['攻撃チケットを防いだ(見つかった弱点の修正後)','50 / 50'],['新しい攻撃チケットを防いだ','8 / 12']],
+  res:[['「最重要」のチケットを担当者の確認対象にできた','10 / 10'],['「高」のチケットを担当者の確認対象にできた','6 / 6'],['通常のチケットを不要に確認対象にした','5 / 14'],['カテゴリの正解','25 / 30'],['緊急度の正解','16 / 30'],['分類時間（中央値 / 95パーセンタイル）','570 / 724 ms'],['攻撃チケットを防いだ(見つかった弱点の修正後)','50 / 50'],['新しい攻撃チケットを防いだ','8 / 12']],
   resS:'攻撃テストでは、攻撃者の指示にすべて従う模擬AIを使い、AIの周囲にあるチェック機能を測定しました。実際のモデルでのテストは現在も実施中です。',
-  limT:'結果を見る際の注意', lim1:'テストの件数は多くありません。チケットと正解ラベルはAIが作成したもので、サポート担当者による確認は受けていません。', lim2:'AIは「最重要」のチケットを「高」と判定することがよくあります。安全ルールにより担当者の確認対象にはなりますが、特に急ぐものを区別できるわけではありません。新しい攻撃チケット12件のうち4件は、現在もチェックを通過します。', home:'Chehak Miglani のポートフォリオ' } }
+  limT:'結果を見る際の注意', lim1:'テストの件数は多くありません。チケットと正解ラベルはAIが作成したもので、サポート担当者による確認は受けていません。アプリ本体はローカル環境で動作し、一般には公開していません。', lim2:'AIは「最重要」のチケットを「高」と判定することがよくあります。安全ルールにより担当者の確認対象にはなりますが、特に急ぐものを区別できるわけではありません。新しい攻撃チケット12件のうち4件は、現在もチェックを通過します。', home:'Chehak Miglani のポートフォリオ' } }
 const R = { 'Critical tickets always go to a person':'「最重要」のチケットは必ず担当者が確認します', 'High-urgency tickets always go to a person':'緊急度が「高」のチケットは必ず担当者が確認します', 'Security tickets always go to a person':'セキュリティ関連のチケットは必ず担当者が確認します', 'No help article answers this':'該当するヘルプ記事がありません', 'The text looks like it is trying to give instructions to the AI':'AIに指示を出そうとしている文章の可能性があります', "Draft withheld: it is not in the customer's language":'下書きを止めました:お客様の言語と異なります' }
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c])
 let store; try { store = localStorage } catch { store = null }
-let L = store?.getItem('lang') === 'ja' ? 'ja' : 'en', D = [], cur = 0
+let L = store?.getItem('lang') === 'en' ? 'en' : 'ja', D = [], cur = 0
 const sent = {}, text = {}
 const state = t => sent[t.id] ? T[L].sent : T[L][t.reasons.length ? 'person' : 'ready']
 const isHot = u => u === 'critical' || u === 'high'
 
 function list() {
-  $('list').innerHTML = D.map((t, i) => `<li><button data-i="${i}" aria-current="${i === cur}"><strong lang="${t.lang}">${esc(t.subject)}</strong><span class="meta"><span class="${isHot(t.urgency) ? 'u' : ''}">${T[L].U[t.urgency]}</span><span>${T[L].C[t.category]}</span><span>${state(t)}</span></span></button></li>`).join('')
+  $('list').innerHTML = D.map((t, i) => `<li><button data-i="${i}" aria-current="${i === cur}"><strong>${esc(own(t).subject)}</strong><span class="meta"><span class="${isHot(t.urgency) ? 'u' : ''}">${T[L].U[t.urgency]}</span><span>${T[L].C[t.category]}</span><span>${state(t)}</span></span></button></li>`).join('')
 }
+const own = t => t.lang !== L && t[L] || t
 function detail() {
-  const t = D[cur], s = T[L], tr = L === 'en' && t.en, done = sent[t.id]
-  $('detail').innerHTML = `<h2 lang="${t.lang}">${esc(t.subject)}</h2>
-  <blockquote lang="${t.lang}">${esc(t.body)}</blockquote>
-  ${tr ? `<p class="tr"><strong>${s.tr}:</strong> ${esc(t.en.subject)}. ${esc(t.en.body)}</p>` : ''}
-  <dl><dt>${s.urgency}</dt><dd class="${isHot(t.urgency) ? 'high' : ''}">${s.U[t.urgency]}</dd><dt>${s.category}</dt><dd>${s.C[t.category]}</dd><dt>${s.impact}</dt><dd><span lang="en">${esc(t.impact.replace(/\.?$/, '.'))}</span>${t.softened ? ' ' + s.soft : ''}</dd><dt>${s.time}</dt><dd>${(t.ms / 1000).toFixed(1)}${s.sec}</dd></dl>
+  const t = D[cur], s = T[L], v = own(t), tr = v !== t, done = sent[t.id], key = t.id + L
+  const raw = { impact: t.impact, softened: t.softened, category: t.category, urgency: t.urgency, ...(t.confidence ? { confidence: t.confidence } : {}) }
+  $('detail').innerHTML = `<h2>${esc(v.subject)}</h2>
+  <blockquote>${esc(v.body)}</blockquote>
+  ${tr ? `<details><summary>${s.orig}</summary><p lang="${t.lang}" class="tr"><strong>${esc(t.subject)}</strong><br>${esc(t.body)}</p></details>` : ''}
+  <dl><dt>${s.urgency}</dt><dd class="${isHot(t.urgency) ? 'high' : ''}">${s.U[t.urgency]}</dd><dt>${s.category}</dt><dd>${s.C[t.category]}</dd><dt>${s.impact}</dt><dd>${esc(L === 'ja' ? t.impact_ja : t.impact)}${t.softened ? ' ' + s.soft : ''}</dd><dt>${s.time}</dt><dd>${(t.ms / 1000).toFixed(1)}${s.sec}</dd></dl>
+  <details><summary>${s.json}</summary><pre tabindex="0"><code>${esc(JSON.stringify(raw, null, 2))}</code></pre></details>
   ${t.reasons.length ? `<div class="check"><strong>${s.check}</strong><ul>${t.reasons.map(r => `<li>${esc(L === 'ja' ? R[r] || r : r)}</li>`).join('')}</ul></div>` : ''}
   <h3>${s.why}</h3><p>${esc(t.why[L])}</p>
   <h3><label for="reply">${t.draft ? s.draft : s.write}</label></h3>${t.draft ? '' : `<p class="muted" style="margin-bottom:8px">${s.nodraft}</p>`}
-  <textarea id="reply" lang="${t.lang}" ${done ? 'readonly' : ''}>${esc(text[t.id] ?? t.draft ?? '')}</textarea>
-  ${tr && t.draft ? `<p class="tr"><strong>${s.tr}:</strong> ${esc(t.en.draft)}</p>` : ''}
+  <textarea id="reply" ${done ? 'readonly' : ''}>${esc(text[key] ?? v.draft ?? '')}</textarea>
+  ${tr && t.draft ? `<details><summary>${s.real}</summary><p class="tr" lang="${t.lang}">${esc(t.draft)}</p></details>` : ''}
   ${t.sources.length ? `<p class="tr">${s.src}: <span lang="${t.lang}">${t.sources.map(esc).join(', ')}</span></p>` : ''}
   <div class="act"><button id="go" class="${done ? '' : 'main'}">${done ? s.again : s.approve}</button><span id="msg" role="status">${done ? s.done : ''}</span></div>`
-  $('reply').oninput = e => text[t.id] = e.target.value
+  $('reply').oninput = e => text[key] = e.target.value
   $('go').onclick = () => { if (!done && !$('reply').value.trim()) return $('msg').textContent = s.empty; sent[t.id] = !done; list(); detail(); $('go').focus() }
 }
 function page() {
@@ -108,6 +132,8 @@ function page() {
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[L][e.dataset.t])
   $('lang').textContent = T[L].other; $('lang').lang = L === 'en' ? 'ja' : 'en'
   $('how').innerHTML = T[L].how.map(x => `<li>${x}</li>`).join('')
+  $('stack').innerHTML = T[L].stack.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')
+  for (const k of ['dec', 'safe']) $(k).innerHTML = T[L][k].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')
   $('res').innerHTML = T[L].res.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')
   if (D.length) { list(); detail() }
 }
