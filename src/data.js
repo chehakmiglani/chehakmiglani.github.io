@@ -153,18 +153,17 @@ export const projects = [
     tags: ['Python', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI'],
     hue: 152,
     image: '/work/india-market.jpg',
-    imageNote: 'Results on real NSE data · the live demo uses made-up data',
+    imageNote: 'Results on real NSE data · the website checks your own stock files and live fund prices',
     summary:
       'Data pipeline that turns daily Indian stock and mutual fund files into a Power BI report and flags unusual trading.',
     meta: { role: 'Data engineer', status: 'Working on real data', type: 'Data platform', stack: ['PySpark', 'dbt', 'Power BI'] },
-    live: 'https://chehakmiglani.github.io/india-market/', // static demo in public/india-market; source: that repo's webdemo/
-    code: 'https://github.com/chehakmiglani/india-market-surveillance-platform',
+    live: 'https://chehakmiglani.github.io/india-market/', // static tools in public/india-market
     challenge: 'Raw exchange files change format, miss values and ignore stock splits, so a routine bonus issue can look like a 50% crash.',
     approach: 'A pipeline that keeps every raw file, cleans and loads it safely, adjusts prices for splits and bonuses, then scores each day against 7 surveillance rules.',
     outcome: '14,256 stock-days across 792 trading days, with every closing price and volume matching the exchange’s own files.',
     methodology:
       'PySpark cleans the daily NSE files and Postgres stores them. dbt builds and tests the reporting tables, Airflow defines the schedule, and everything runs in Docker. Each alert carries a score and a plain-English reason. GitHub Actions runs the full pipeline on test data with planted events, such as a split and a pump, on every push.',
-    metrics: ['14,256 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 754 scored alerts', '37 automated tests + 31 dbt data tests'],
+    metrics: ['14,256 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 754 scored alerts', '42 automated tests + 31 dbt data tests'],
     flow: ['Extract', 'Clean', 'Load & model', 'Detect anomalies', 'Report'],
   },
   {
