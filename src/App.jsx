@@ -3,6 +3,7 @@ import { usePath, Link } from './router.jsx'
 import { useLang } from './i18n.jsx'
 import Home from './Home.jsx'
 import CaseStudy from './CaseStudy.jsx'
+import FraudStudy from './FraudStudy.jsx'
 import { Nav, CommandPalette, CursorGlow, Footer } from './Chrome.jsx'
 
 function useReveal(key) {
@@ -30,7 +31,8 @@ export default function App() {
   }, [project, c])
 
   let page
-  if (project) page = <CaseStudy slug={project.slug} />
+  if (project?.slug === 'fraud-detection') page = <FraudStudy next={c.projects[(c.projects.indexOf(project) + 1) % c.projects.length]} />
+  else if (project) page = <CaseStudy slug={project.slug} />
   else if (path === '/') page = <Home />
   else page = (
     <section className="notfound">

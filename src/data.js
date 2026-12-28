@@ -87,6 +87,7 @@ export const stack = [
   'scikit-learn', 'XGBoost', 'Pandas', 'OpenAI API', 'JUnit', 'Playwright',
   'Tailwind CSS', 'PHP', 'C / C++', 'Git', 'Linux', 'CI/CD',
   'PyTorch', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI',
+  'Kafka', 'Redis', 'Kubernetes',
 ]
 
 export const projects = [
@@ -110,6 +111,19 @@ export const projects = [
       'The backend is a set of focused FastAPI services: PyPDF handles parsing, the OpenAI API handles analysis and generation, and JWT secures every route. The client is Vue 3 + TypeScript. A Vitest + Playwright suite runs in CI on every change, which cut testing time by 35% and deployment errors by 20%.',
     metrics: ['100+ resumes processed daily', '90%+ keyword-extraction accuracy', '35% less testing time', '20% fewer deployment errors'],
     flow: ['Resume parsing', 'LLM analysis', 'Roadmaps & cover letters', 'JWT auth', 'CI/CD & deploy'],
+  },
+  {
+    slug: 'fraud-detection',
+    name: 'Fraud Detection',
+    category: 'Real-Time Backend',
+    tags: ['Java', 'Spring Boot', 'Kafka', 'Redis', 'PostgreSQL', 'XGBoost', 'Kubernetes'],
+    hue: 350,
+    image: '/work/fraud-detection.jpg',
+    summary:
+      'Real-time service that approves, reviews or blocks each payment, and loses or repeats none even when its servers are killed.',
+    meta: { role: 'Backend + ML engineer', status: 'Results online', type: 'Streaming system', stack: ['Spring Boot', 'Kafka', 'XGBoost'] },
+    live: 'https://chehakmiglani.github.io/fraud-detection/', // results page, with a button that starts the full demo in GitHub Codespaces
+    code: 'https://github.com/chehakmiglani/fraud-detection',
   },
   {
     slug: 'india-market',
