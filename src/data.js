@@ -126,6 +126,27 @@ export const projects = [
     code: 'https://github.com/chehakmiglani/fraud-detection',
   },
   {
+    slug: 'kikubari',
+    name: 'Kikubari',
+    category: 'Applied AI · Japanese & English',
+    tags: ['Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'LLM', 'React', 'TypeScript', 'Docker'],
+    hue: 14,
+    image: '/work/kikubari.jpg',
+    imageNote: 'Usable demo · made-up tickets, the app’s real safety rules',
+    summary:
+      'Support inbox that spots the emergency behind a polite message, drafts a reply in Japanese or English, and lets only a person send it.',
+    meta: { role: 'Full-stack + applied AI', status: 'Demo live, full app built', type: 'Customer support tool', stack: ['FastAPI', 'pgvector', 'LLM'] },
+    live: 'https://chehakmiglani.github.io/kikubari/', // its own repo; the technical page is public/ticket-triage
+    code: '',
+    challenge: '“Whenever you have a moment” can mean 200 people cannot work. Read in order of arrival, a politely worded emergency waits behind routine questions.',
+    approach: 'The app hides personal data, then an LLM rates the real impact and drafts a reply from help articles. Fixed rules decide what a person must check, and only a person can send.',
+    outcome: 'On 30 new tickets, all 10 critical ones were marked for a person, although the AI’s own urgency was exactly right for only 16 of the 30.',
+    methodology:
+      'Built with FastAPI, React and PostgreSQL, using pgvector to search help articles. The safety code assumes the model can be fooled: it checks for injected instructions, withholds risky drafts and records every approval. It was tested with a stand-in model that obeys every attacker, and it stopped 4 of 12 unseen attacks at first and 8 after fixes. Tickets and correct answers were written by an AI, and no real support team has used it yet.',
+    metrics: ['10 of 10 critical tickets reached a person', '0.6 s typical sorting time', '50 of 50 known attacks blocked', '8 of 12 later attacks blocked, up from 4'],
+    flow: ['Hide personal data', 'Check for attacks', 'Rate the impact', 'Draft from articles', 'Person approves'],
+  },
+  {
     slug: 'india-market',
     name: 'India Market Surveillance',
     category: 'Data Engineering',
