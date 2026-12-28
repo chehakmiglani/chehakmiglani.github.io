@@ -6,6 +6,9 @@ import CaseStudy from './CaseStudy.jsx'
 import FraudStudy from './FraudStudy.jsx'
 import { Nav, CommandPalette, CursorGlow, Footer } from './Chrome.jsx'
 
+// Old addresses that were shared before a project was renamed.
+const RENAMED = { 'fraud-detection': 'paymamori' }
+
 function useReveal(key) {
   useEffect(() => {
     const els = document.querySelectorAll('.reveal:not(.in)')
@@ -22,7 +25,7 @@ export default function App() {
   const { t, c, lang } = useLang()
   const path = usePath().replace(/\/+$/, '') || '/'
   const match = path.match(/^\/work\/([\w-]+)$/)
-  const project = match && c.projects.find(p => p.slug === match[1])
+  const project = match && c.projects.find(p => p.slug === (RENAMED[match[1]] ?? match[1]))
   const [palette, setPalette] = useState(false)
   useReveal(path + lang)
 
@@ -31,7 +34,7 @@ export default function App() {
   }, [project, c])
 
   let page
-  if (project?.slug === 'fraud-detection') page = <FraudStudy next={c.projects[(c.projects.indexOf(project) + 1) % c.projects.length]} />
+  if (project?.slug === 'paymamori') page = <FraudStudy next={c.projects[(c.projects.indexOf(project) + 1) % c.projects.length]} />
   else if (project) page = <CaseStudy slug={project.slug} />
   else if (path === '/') page = <Home />
   else page = (

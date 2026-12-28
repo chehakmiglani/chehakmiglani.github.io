@@ -30,6 +30,7 @@ const projectPages = {
       put(/\s*<meta property="og:image:width".*?>\s*<meta property="og:image:height".*?>/, '')
       put(/<meta name="twitter:image".*?>/, `<meta name="twitter:image" content="${image}" />`)
       writeFileSync(`dist/work/${p.slug}.html`, html)
+      if (p.slug === 'paymamori') writeFileSync('dist/work/fraud-detection.html', html) // its address before the rename
     }
   },
 }

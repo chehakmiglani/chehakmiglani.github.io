@@ -1,13 +1,5 @@
-// Content of the Fraud Detection page. Every number comes from that repository's reports/ folder or its recorded runs.
-const REPO = 'https://github.com/chehakmiglani/fraud-detection'
-const SRC = `${REPO}/blob/main/decision-service/src/main`
-
-export const links = {
-  repo: REPO,
-  results: 'https://chehakmiglani.github.io/fraud-detection/',
-  demo: `${REPO}#start-the-live-demo`,
-  reports: `${REPO}/tree/main/reports`,
-}
+// Content of the PayMamori page. Every number comes from the project's test reports or recorded runs.
+export const site = '/paymamori/'
 
 // [received, decided] in each second, exported from the decisions table on 27 December 2026.
 export const runs = {
@@ -15,61 +7,19 @@ export const runs = {
   infra: [[2282,1742],[1519,1933],[1500,1553],[1500,1573],[1512,1500],[1488,1500],[1500,1496],[1500,1491],[1500,1513],[1500,1458],[1500,1536],[1500,1506],[1500,1500],[1500,1500],[1500,1500],[700,700],...Array(25).fill([0,0]),[13893,0],[27407,0],[1500,0],[1509,0],[1491,0],[1500,0],[1500,0],[1500,0],[699,0],...Array(24).fill([0,0]),[0,793],[0,9831],[0,10619],[0,9530],[0,12558],[0,7668]],
 }
 
-const JAVA = `${SRC}/java/dev/fraud/decision`
-
-export const code = {
-  kafka: {
-    file: 'KafkaConfig.java', href: `${JAVA}/KafkaConfig.java`,
-    text: `DefaultErrorHandler errorHandler() {
-    var handler = new DefaultErrorHandler(
-        new FixedBackOff(1000, UNLIMITED_ATTEMPTS));
-    handler.setClassifications(Map.of(), true);
-    return handler;
-}`,
-  },
-  redis: {
-    file: 'history.lua', href: `${SRC}/resources/history.lua`,
-    text: `local member = ARGV[a + 2] .. ':' .. ARGV[a]
-local rows = redis.call('ZRANGEBYSCORE', KEYS[k], t - day, '(' .. t, 'WITHSCORES')
-for i = 1, #rows, 2 do
-  if rows[i] ~= member then … end
-end
-redis.call('ZADD', KEYS[k], t, member)
-redis.call('ZREMRANGEBYSCORE', KEYS[k], '-inf', '(' .. t - keep)
-redis.call('PEXPIRE', KEYS[k], keep)`,
-  },
-  postgres: {
-    file: 'DecisionStore.java', href: `${JAVA}/DecisionStore.java`,
-    text: `with d as (
-  insert into decisions (payment_id, request_hash, …)
-  values (?, ?, …)
-  on conflict (payment_id) do nothing
-  returning payment_id)
-insert into outbox (payment_id, payload)
-select payment_id, ?::jsonb from d`,
-  },
-  model: {
-    file: 'DecisionPolicy.java', href: `${JAVA}/DecisionPolicy.java`,
-    text: `boolean block = score >= blockThreshold || rules >= 2;
-Outcome o = block ? Outcome.BLOCK
-    : rules > 0 || score >= reviewThreshold || !h.available()
-        ? Outcome.REVIEW : Outcome.APPROVE;`,
-  },
-  kubernetes: { file: 'k8s/decision-service.yaml', href: `${REPO}/blob/main/k8s/decision-service.yaml` },
-}
-
 // Share of the model's total gain, read from model/model.json. "history" is the seven account history inputs together.
 export const gain = [['amount_to_balance', 47.8], ['hour_of_day', 18.3], ['dest_balance', 14.6], ['balance_left', 9.1], ['amount', 5.1], ['orig_balance', 3.3], ['is_transfer', 1.5], ['is_cash_out', 0.2], ['history', 0.08], ['dest_is_merchant', 0.06]]
 
 const en = {
-  title: 'Real-Time Fraud Detection',
-  lede: 'A Java service that approves, reviews or blocks each payment. It keeps exactly one decision per payment, even when the services it depends on are killed.',
-  linkText: { repo: 'Source code', results: 'Results page', demo: 'Run it yourself' },
+  title: 'PayMamori',
+  open: 'Try PayMamori',
+  lede: 'A real-time fraud check for payments. This Java service approves, reviews or blocks each payment, and keeps exactly one decision per payment, even when the services it depends on are killed.',
   facts: [
     ['Built with', 'Java 17, Spring Boot, Kafka, Redis, PostgreSQL, XGBoost, Kubernetes'],
     ['Test data', 'PaySim: 6.4 million simulated mobile-money payments'],
     ['Load', '1,694,144 payments at 4,000 per second, on one laptop'],
     ['Speed', 'Median 54 ms, 99% within 1.2 s, after warm-up'],
+    ['Code', 'Private'],
   ],
   toc: { label: 'On this page', outage: 'Service crash', path: 'Payment path', fail: 'Failure cases', kafka: 'Kafka', redis: 'Redis', postgres: 'PostgreSQL', model: 'Model', kubernetes: 'Kubernetes', infra: 'Kafka, DB, Redis crash', bugs: 'What broke', tests: 'Results', detect: 'Accuracy', limits: 'Limits' },
   chart: { received: 'Received by Kafka', decided: 'Decided and stored', waiting: 'Waiting', axis: 'seconds since the test began', table: 'Show the numbers', second: 'Second' },
@@ -100,7 +50,6 @@ const en = {
   },
   parts: {
     head: ['Setting', 'Value', 'Why'],
-    source: 'Shortened from',
     kafka: {
       title: 'Kafka: no payment is skipped',
       text: 'By default, Spring Kafka skips a batch after ten failed tries. In a long outage that would silently lose payments, so this service retries every second until it succeeds.',
@@ -127,7 +76,7 @@ const en = {
     },
     postgres: {
       title: 'PostgreSQL: one decision, one event',
-      text: 'The decision and its outgoing event are written by one statement. If the payment was already decided, d is empty and neither row is added.',
+      text: 'The decision and its outgoing event are written by one statement. If the payment was already decided, neither row is added.',
       rows: [
         ['decisions', 'primary key (payment_id)', 'The database itself refuses a second decision'],
         ['decisions', 'trigger refuse_change()', 'Updates and deletes are rejected, so the record cannot be quietly edited'],
@@ -196,7 +145,6 @@ const en = {
       ['Kubernetes: pod killed, then an update', '60,000', '0', '0', '1.0 s'],
     ],
     note: 'About 2% of payments were sent twice on purpose. The first test ran just before the 45-second Redis wait was added; that code acts only when Redis stops answering.',
-    link: 'Raw reports',
   },
   detect: {
     title: 'How well it finds fraud',
@@ -224,14 +172,15 @@ const en = {
 }
 
 const ja = {
-  title: 'リアルタイム不正検知',
-  lede: '決済を 1 件ずつ「承認・要確認・拒否」に判定する Java サービスです。連携先のサービスが強制停止しても、1 件の決済に対して判定は必ず 1 つだけ残ります。',
-  linkText: { repo: 'ソースコード', results: '結果ページ', demo: 'デモを動かす' },
+  title: 'PayMamori',
+  open: 'PayMamori を試す',
+  lede: 'リアルタイムの不正検知システムです。Java サービスが決済を 1 件ずつ「承認・要確認・拒否」に判定します。連携先のサービスが強制停止しても、1 件の決済に対して判定は必ず 1 つだけ残ります。',
   facts: [
     ['使用技術', 'Java 17、Spring Boot、Kafka、Redis、PostgreSQL、XGBoost、Kubernetes'],
     ['テストデータ', 'PaySim：モバイル送金のシミュレーションデータ 640 万件'],
     ['負荷', 'ノート PC 1 台で 1,694,144 件を毎秒 4,000 件で処理'],
     ['判定時間', '中央値 54 ms、99% が 1.2 秒以内（起動直後を除く）'],
+    ['コード', '非公開'],
   ],
   toc: { label: '目次', outage: 'サービスの停止', path: '処理の流れ', fail: '障害時の動作', kafka: 'Kafka', redis: 'Redis', postgres: 'PostgreSQL', model: 'モデル', kubernetes: 'Kubernetes', infra: '連携先の停止', bugs: '見つかった問題', tests: 'テスト結果', detect: '検知の精度', limits: '制約' },
   chart: { received: 'Kafka が受信', decided: '判定して保存', waiting: '待機中', axis: 'テスト開始からの秒数', table: '数値を表示', second: '秒' },
@@ -262,7 +211,6 @@ const ja = {
   },
   parts: {
     head: ['設定', '値', '理由'],
-    source: '抜粋元：',
     kafka: {
       title: 'Kafka：決済を読み飛ばさない',
       text: 'Spring Kafka の標準設定では、10 回失敗したバッチは読み飛ばされます。長い障害では決済が失われるため、このサービスは成功するまで 1 秒ごとに再試行します。',
@@ -289,7 +237,7 @@ const ja = {
     },
     postgres: {
       title: 'PostgreSQL：判定とイベントを 1 つずつ',
-      text: '判定と送信イベントを 1 つの文で書き込みます。判定済みの決済では d が空になり、どちらの行も追加されません。',
+      text: '判定と送信イベントを 1 つの文で書き込みます。判定済みの決済では、どちらの行も追加されません。',
       rows: [
         ['decisions', 'primary key (payment_id)', '2 つ目の判定をデータベース自体が拒否する'],
         ['decisions', 'trigger refuse_change()', '更新と削除を拒否し、記録の書き換えを防ぐ'],
@@ -358,7 +306,6 @@ const ja = {
       ['Kubernetes：Pod の停止後に更新', '60,000', '0', '0', '1.0 秒'],
     ],
     note: '約 2% の決済は意図的に 2 回送信しています。最初のテストは、Redis を最大 45 秒待つ処理を追加する直前に実施しました。この処理は Redis が応答しないときだけ動作します。',
-    link: 'レポートの元データ',
   },
   detect: {
     title: '不正検知の精度',

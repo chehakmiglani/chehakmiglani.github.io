@@ -113,17 +113,17 @@ export const projects = [
     flow: ['Resume parsing', 'LLM analysis', 'Roadmaps & cover letters', 'JWT auth', 'CI/CD & deploy'],
   },
   {
-    slug: 'fraud-detection',
-    name: 'Fraud Detection',
+    slug: 'paymamori',
+    name: 'PayMamori',
     category: 'Real-Time Backend',
     tags: ['Java', 'Spring Boot', 'Kafka', 'Redis', 'PostgreSQL', 'XGBoost', 'Kubernetes'],
-    hue: 350,
-    image: '/work/fraud-detection.jpg',
+    hue: 16,
+    image: '/work/paymamori.jpg',
     summary:
-      'Real-time service that approves, reviews or blocks each payment, and loses or repeats none even when its servers are killed.',
-    meta: { role: 'Backend + ML engineer', status: 'Results online', type: 'Streaming system', stack: ['Spring Boot', 'Kafka', 'XGBoost'] },
-    live: 'https://chehakmiglani.github.io/fraud-detection/', // results page, with a button that starts the full demo in GitHub Codespaces
-    code: 'https://github.com/chehakmiglani/fraud-detection',
+      'Real-time fraud check that approves, reviews or blocks each payment, and loses or repeats none even when its servers are killed.',
+    meta: { role: 'Backend + ML engineer', status: 'Demo online', type: 'Streaming system', stack: ['Spring Boot', 'Kafka', 'XGBoost'] },
+    live: 'https://chehakmiglani.github.io/paymamori/', // its own site, in public/paymamori: the real model runs in the browser
+    code: '', // private
   },
   {
     slug: 'omosa',

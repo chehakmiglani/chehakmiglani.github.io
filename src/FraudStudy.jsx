@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from './router.jsx'
 import { Arrow } from './Chrome.jsx'
 import { useLang } from './i18n.jsx'
-import { text, links, runs, code, gain } from './fraudStudy.data.js'
+import { text, site, runs, gain } from './fraudStudy.data.js'
 import './fraudStudy.css'
 
 const fmt = n => n.toLocaleString('en-US')
@@ -190,31 +190,12 @@ function Diagram({ steps, labels, alt }) {
   )
 }
 
-const TOKENS = /('[^']*')|\b(with|as|insert|into|values|on|conflict|do|nothing|returning|select|from|local|for|if|then|end|var|new|return|boolean|true)\b/g
-
-function Code({ c, label }) {
-  const out = []
-  let at = 0
-  for (const m of c.text.matchAll(TOKENS)) {
-    out.push(c.text.slice(at, m.index), <span key={m.index} className={m[1] ? 'str' : 'kw'}>{m[0]}</span>)
-    at = m.index + m[0].length
-  }
-  return (
-    <div className="fs-code">
-      <p>{label} <a href={c.href} target="_blank" rel="noreferrer">{c.file}</a></p>
-      <pre tabIndex={0}><code>{out}{c.text.slice(at)}</code></pre>
-    </div>
-  )
-}
-
 function Part({ id, x, children }) {
-  const p = x.parts[id], c = code[id]
-  const file = <a href={c.href} target="_blank" rel="noreferrer">{c.file}</a>
+  const p = x.parts[id]
   return (
     <section id={id}>
       <h2>{p.title}</h2>
-      <p>{p.text}{!c.text && <> {file}</>}</p>
-      {c.text && <Code c={c} label={x.parts.source} />}
+      <p>{p.text}</p>
       <div className="fs-spec"><Table head={p.head ?? x.parts.head} rows={p.rows} stack /></div>
       {children}
     </section>
@@ -282,7 +263,7 @@ export default function FraudStudy({ next }) {
           <h1>{x.title}</h1>
           <p className="fs-lede">{x.lede}</p>
           <p className="fs-links">
-            {['repo', 'results', 'demo'].map(k => <a key={k} href={links[k]} target="_blank" rel="noreferrer">{x.linkText[k]}</a>)}
+            <a href={site}>{x.open}</a>
           </p>
         </div>
         <dl className="fs-facts">{x.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -324,7 +305,7 @@ export default function FraudStudy({ next }) {
           <section id="tests">
             <h2>{x.tests.title}</h2>
             <Table head={x.tests.head} rows={x.tests.rows} nums={[1, 2, 3, 4]} stack />
-            <p>{x.tests.note} <a href={links.reports} target="_blank" rel="noreferrer">{x.tests.link}</a></p>
+            <p>{x.tests.note}</p>
           </section>
 
           <section id="detect">
