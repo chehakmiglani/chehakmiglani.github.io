@@ -139,7 +139,6 @@ main, .footer { position: relative; z-index: 1; }
 .tilt { transform: rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .5s var(--ease), border-color .3s; transform-style: preserve-3d; position: relative; }
 .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(500px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.09), transparent 45%); }
 .tilt:hover .glare { opacity: 1; }
-@media (min-width: 660px) { .work:not(.is-h) .work-track { grid-template: none / 1fr 1fr; grid-auto-rows: 1fr; } }
 .pcard { border-radius: 28px; padding: 12px; height: 100%; display: flex; flex-direction: column; }
 .pcard:hover { border-color: hsl(var(--h) 80% 70% / .35); }
 .pcard-media { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: hsl(var(--h) 40% 10%); }
@@ -158,7 +157,7 @@ main, .footer { position: relative; z-index: 1; }
 .pcard-more strong { font-family: var(--display); font-size: 36px; letter-spacing: -.04em; }
 .pcard-more:hover { border-color: var(--line-2); }
 .pcard-more:hover .round { background: var(--text); color: var(--bg); }
-.work:not(.is-h) .pcard-more { width: 100%; }
+.work:not(.is-h) .pcard-more { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
 
 /* ---------- about ---------- */
 .statement { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 4.6vw, 62px); line-height: 1.08; letter-spacing: -.045em; max-width: 20ch; margin-bottom: 56px; }
