@@ -141,7 +141,7 @@ function Work() {
             <div className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${horizontal ? Math.max(0.04, progress) : 1})` }} /></div>
           </div>
         </div>
-        <div className="work-track" ref={track}>
+        <div className="work-track" ref={track} style={{ '--n': projects.length }}>
           {projects.map((p, i) => <ProjectCard key={p.slug} p={p} i={i} />)}
           <a className="pcard-more glass" href={c.profile.github} target="_blank" rel="noreferrer">
             <span className="mono-label">{t.moreOn}</span>
