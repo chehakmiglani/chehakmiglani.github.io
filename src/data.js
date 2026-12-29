@@ -188,6 +188,27 @@ export const projects = [
     flow: ['Collect logs', 'Stream with Kafka', 'Match rules', 'Group incidents', 'Dashboard'],
   },
   {
+    slug: 'tfguard',
+    name: 'tfguard',
+    category: 'Cloud Security',
+    tags: ['Python', 'Terraform', 'Azure', 'GitHub Actions', 'Pyodide'],
+    hue: 235,
+    image: '/work/tfguard.jpg',
+    imageNote: 'Live demo · the real checks run in your browser',
+    summary:
+      'Security check for Azure changes. It shows how separate mistakes join into one attack, blocks the change before deployment and tests its own fixes.',
+    meta: { role: 'Security tooling engineer', status: 'Live demo, public code', type: 'Developer tool', stack: ['Python', 'Terraform', 'GitHub Actions'] },
+    live: 'https://chehakmiglani.github.io/tfguard/', // its own repo and page (gh-pages branch)
+    code: 'https://github.com/chehakmiglani/tfguard',
+    challenge: 'An open login, a password in the code and an over-powered machine look like three separate warnings. Together they can hand an attacker the whole Azure subscription.',
+    approach: 'tfguard reads the Terraform plan in each pull request, works out which mistakes connect and scores the whole route. It then fixes a copy of the code, plans it again and scans it a second time.',
+    outcome: 'Tested on 154 of Microsoft’s public Azure examples: it could scan 129 without a cloud login and would have blocked 18. All 38 of its fixes passed the second scan.',
+    methodology:
+      'Written in Python with no runtime dependencies. A small local identity service lets Terraform plan without an Azure account, so no cloud password is stored in GitHub. The first run on Microsoft’s code could scan only 36 folders and raised 3 false alarms; both problems are fixed and tested. Those examples are for teaching and are often open on purpose. It covers five kinds of mistake, only on Azure, and the risk scores are my own judgement.',
+    metrics: ['129 of 154 Microsoft examples scanned', '38 of 38 fixes passed a second scan', '20–38 s per pull request check', '98 automated tests'],
+    flow: ['Read the plan', 'Find mistakes', 'Connect the attack path', 'Fix and scan again', 'Pass or block'],
+  },
+  {
     slug: 'finnum',
     name: 'FinNum',
     category: 'LLM Research',
