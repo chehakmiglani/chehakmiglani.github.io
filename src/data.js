@@ -132,18 +132,18 @@ export const projects = [
     tags: ['Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'LLM', 'React', 'TypeScript', 'Docker'],
     hue: 175,
     image: '/work/omosa.jpg',
-    imageNote: 'Usable demo · made-up tickets, the app’s real safety rules',
+    imageNote: 'Real test records · made-up messages, runs in your browser',
     summary:
-      'Support inbox that weighs messages by harm, not by tone. Type one and the needle of a shop scale moves, even for a politely worded emergency, in Japanese or English.',
+      'Support inbox that sorts messages by real harm, not by tone, so a politely worded emergency is not buried. Follow each decision step by step, in Japanese or English.',
     meta: { role: 'Full-stack + applied AI', status: 'Demo live, full app built', type: 'Customer support tool', stack: ['FastAPI', 'pgvector', 'LLM'] },
     live: 'https://chehakmiglani.github.io/omosa/', // its own repo; the technical page is public/ticket-triage
     code: '',
     challenge: '“Whenever you have a moment” can mean 200 people cannot work. Read in order of arrival, a politely worded emergency waits behind routine questions.',
-    approach: 'The app hides personal data, then an LLM rates the real impact and drafts a reply from help articles. Each ticket becomes a weight whose size shows that impact. Fixed rules decide what a person must check, and only a person can send.',
-    outcome: 'On 30 new tickets, all 10 critical ones were marked for a person, although the AI’s own urgency was exactly right for only 16 of the 30.',
+    approach: 'The app hides personal data, then an LLM rates the real impact and drafts a reply from help articles. Fixed rules decide what a person must check, and only a person can send.',
+    outcome: 'On 30 new tickets, all 16 serious ones landed in the first 17 places, and all 10 critical ones were marked for a person, although the AI’s own urgency was exactly right for only 16 of the 30.',
     methodology:
       'Built with FastAPI, React and PostgreSQL, using pgvector to search help articles. The safety code assumes the model can be fooled: it checks for injected instructions, withholds risky drafts and records every approval. It was tested with a stand-in model that obeys every attacker, and it stopped 4 of 12 unseen attacks at first and 8 after fixes. Tickets and correct answers were written by an AI, and no real support team has used it yet.',
-    metrics: ['10 of 10 critical tickets reached a person', '0.6 s typical sorting time', '50 of 50 known attacks blocked', '8 of 12 later attacks blocked, up from 4'],
+    metrics: ['16 serious tickets, all in the first 17 of 30', '10 of 10 critical tickets marked for a person', '50 of 50 known attacks blocked', '8 of 12 later attacks blocked, up from 4'],
     flow: ['Hide personal data', 'Check for attacks', 'Weigh the impact', 'Draft from articles', 'Person approves'],
   },
   {
