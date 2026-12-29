@@ -173,11 +173,11 @@ export const projects = [
     tags: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL', 'Python', 'Grafana', 'Docker', 'Terraform'],
     hue: 165,
     image: '/work/log-detect.jpg',
-    imageNote: 'Interactive demo · invented logs, the real rules',
+    imageNote: 'The running system · the first visit can take a few minutes to load',
     summary:
       'Collects Linux logs, checks them against detection rules in real time and groups the alerts into incidents.',
-    meta: { role: 'Backend & detection engineering', status: 'Working, tested in a lab', type: 'Security platform', stack: ['Spring Boot', 'Kafka', 'PostgreSQL'] },
-    live: 'https://chehakmiglani.github.io/log-detect/', // static demo in public/log-detect; source: that repo's page/
+    meta: { role: 'Backend & detection engineering', status: 'Live, tested in a lab', type: 'Security platform', stack: ['Spring Boot', 'Kafka', 'PostgreSQL'] },
+    live: 'https://log-detect.onrender.com/', // the running system; its "How it works" button opens the static demo in public/log-detect
     code: '',
     challenge: 'A break-in leaves a few lines among hundreds of thousands, and a tool that raises too many false alarms soon gets ignored.',
     approach: 'A Python collector sends logs through Kafka to a Spring Boot detector that runs Sigma-style rules over time windows, then stores alerts as incidents for a Grafana dashboard.',
