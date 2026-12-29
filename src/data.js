@@ -130,11 +130,11 @@ export const projects = [
     name: 'Omosa',
     category: 'Applied AI · Japanese & English',
     tags: ['Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'LLM', 'React', 'TypeScript', 'Docker'],
-    hue: 175,
+    hue: 222,
     image: '/work/omosa.jpg',
-    imageNote: 'Real test records · made-up messages, runs in your browser',
+    imageNote: 'Recorded AI answers · made-up messages, runs in your browser',
     summary:
-      'Support inbox that sorts messages by real harm, not by tone, so a politely worded emergency is not buried. Follow each decision step by step, in Japanese or English.',
+      'A tool for customer support teams. An AI reads every message and puts the most harmful problem first, even when the customer writes politely. Switch it on and off to see the difference, in Japanese or English.',
     meta: { role: 'Full-stack + applied AI', status: 'Demo live, full app built', type: 'Customer support tool', stack: ['FastAPI', 'pgvector', 'LLM'] },
     live: 'https://chehakmiglani.github.io/omosa/', // its own repo; the technical page is public/ticket-triage
     code: '',
