@@ -205,7 +205,7 @@ export const projects = [
     outcome: 'Tested on 154 of Microsoft’s public Azure examples: it could scan 129 without a cloud login and would have blocked 18. All 38 of its fixes passed the second scan.',
     methodology:
       'Written in Python with no runtime dependencies. A small local identity service lets Terraform plan without an Azure account, so no cloud password is stored in GitHub. The first run on Microsoft’s code could scan only 36 folders and raised 3 false alarms; both problems are fixed and tested. Those examples are for teaching and are often open on purpose. It covers five kinds of mistake, only on Azure, and the risk scores are my own judgement.',
-    metrics: ['129 of 154 Microsoft examples scanned', '38 of 38 fixes passed a second scan', '20–38 s per pull request check', '98 automated tests'],
+    metrics: ['129 of 154 Microsoft examples scanned', '38 of 38 fixes passed a second scan', '20–38 s per pull request check', '103 automated tests'],
     flow: ['Read the plan', 'Find mistakes', 'Connect the attack path', 'Fix and scan again', 'Pass or block'],
   },
   {
