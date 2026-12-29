@@ -1,5 +1,5 @@
 // Content of the PayMamori page. Every number comes from the project's test reports or recorded runs.
-export const site = '/paymamori/'
+export const site = 'https://paymamori.onrender.com/'
 
 // [received, decided] in each second, exported from the decisions table on 27 December 2026.
 export const runs = {

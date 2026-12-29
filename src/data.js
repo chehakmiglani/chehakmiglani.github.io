@@ -122,7 +122,7 @@ export const projects = [
     summary:
       'Real-time fraud check that approves, reviews or blocks each payment, and loses or repeats none even when its servers are killed.',
     meta: { role: 'Backend + ML engineer', status: 'Demo online', type: 'Streaming system', stack: ['Spring Boot', 'Kafka', 'XGBoost'] },
-    live: 'https://chehakmiglani.github.io/paymamori/', // its own site, in public/paymamori: the real model runs in the browser
+    live: 'https://paymamori.onrender.com/', // its own site, in the private paymamori repository
     code: '', // private
   },
   {

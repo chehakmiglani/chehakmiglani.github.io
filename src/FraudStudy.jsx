@@ -263,7 +263,7 @@ export default function FraudStudy({ next }) {
           <h1>{x.title}</h1>
           <p className="fs-lede">{x.lede}</p>
           <p className="fs-links">
-            <a href={site}>{x.open}</a>
+            <a href={`${site}?lang=${lang}`}>{x.open}</a>
           </p>
         </div>
         <dl className="fs-facts">{x.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
