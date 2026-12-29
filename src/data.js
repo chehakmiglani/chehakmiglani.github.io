@@ -150,20 +150,20 @@ export const projects = [
     slug: 'india-market',
     name: 'India Market Surveillance',
     category: 'Data Engineering',
-    tags: ['Python', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI'],
-    hue: 152,
+    tags: ['Python', 'PySpark', 'Airflow', 'dbt', 'PostgreSQL', 'Docker', 'Power BI', 'scikit-learn'],
+    hue: 254,
     image: '/work/india-market.jpg',
-    imageNote: 'Results on real NSE data · the website checks your own stock files and live fund prices',
+    imageNote: 'The live site · replays made-up stocks and checks your own NSE files',
     summary:
-      'Data pipeline that turns daily Indian stock and mutual fund files into a Power BI report and flags unusual trading.',
+      'Data pipeline that turns daily Indian stock and mutual fund files into a Power BI report, flags unusual trading and scores how rare each day is.',
     meta: { role: 'Data engineer', status: 'Working on real data', type: 'Data platform', stack: ['PySpark', 'dbt', 'Power BI'] },
-    live: 'https://chehakmiglani.github.io/india-market/', // static tools in public/india-market
+    live: 'https://india-market.onrender.com/', // static tools in public/india-market; Render needs a manual deploy, GitHub Pages also serves them
     challenge: 'Raw exchange files change format, miss values and ignore stock splits, so a routine bonus issue can look like a 50% crash.',
     approach: 'A pipeline that keeps every raw file, cleans and loads it safely, adjusts prices for splits and bonuses, then scores each day against 7 surveillance rules.',
-    outcome: '14,256 stock-days across 792 trading days, with every closing price and volume matching the exchange’s own files.',
+    outcome: '14,274 stock-days across 793 trading days, with every closing price and volume matching the exchange’s own files.',
     methodology:
-      'PySpark cleans the daily NSE files and Postgres stores them. dbt builds and tests the reporting tables, Airflow defines the schedule, and everything runs in Docker. Each alert carries a score and a plain-English reason. GitHub Actions runs the full pipeline on test data with planted events, such as a split and a pump, on every push.',
-    metrics: ['14,256 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 754 scored alerts', '42 automated tests + 31 dbt data tests'],
+      'PySpark cleans the daily NSE files and Postgres stores them. dbt builds and tests the reporting tables, Airflow defines the schedule, and everything runs in Docker. Each alert carries a score and a plain-English reason. An isolation forest trained on 9,558 of those days ranks how rare each day is. The rules caught more planted pumps (199 of 200, against 133), so they raise the alerts and the model helps order them. GitHub Actions runs the full pipeline on test data with planted events, such as a split and a pump, on every push.',
+    metrics: ['14,274 stock-days loaded', '100% match with NSE prices and volumes', '7 rules, 756 scored alerts', '44 automated tests + 31 dbt data tests'],
     flow: ['Extract', 'Clean', 'Load & model', 'Detect anomalies', 'Report'],
   },
   {
