@@ -412,12 +412,13 @@ const flip = (list, x) => list.includes(x) ? list.filter(y => y !== x) : [...lis
 
 // ---------- market screen ----------
 const RARE = .98, WEEK = 5, WHY = ['Size of the price move', 'Trading volume', 'Fewer shares kept', 'Jump at the opening', 'Swing within the day', 'Move over five days', 'Volume over five days']
+const DAY_MS = 1800 // a replayed day stays up long enough to read
 let T = null, deskClock = 0
 const signed = x => `<span class="${x < 0 ? 'down' : 'up'}">${pc(x)}</span>`
 function setUpDesk() {
   for (const s of B.stocks) { s.short = s.name.replace('Sample ', ''); s.x = E.dayFeatures(s.adj); s.ai = s.x.map(() => null) }
   const end = demo.dates.indexOf('2025-06-12'), still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  T = { stock: B.stocks.find(s => s.name === PUMP[0]), at: still ? end : end - 24, pick: null, span: 60, mode: 'candles', avg: false, speed: 1, get pos() { return this.stock.own ? this.ownAt : this.at }, set pos(i) { if (this.stock.own) this.ownAt = i; else this.at = i } }
+  T = { stock: B.stocks.find(s => s.name === PUMP[0]), at: still ? end : end - 8, pick: null, span: 60, mode: 'candles', avg: false, speed: 1, get pos() { return this.stock.own ? this.ownAt : this.at }, set pos(i) { if (this.stock.own) this.ownAt = i; else this.at = i } }
   $('wl').innerHTML = B.stocks.map((s, k) => `<div><button type="button" class="star" data-k="${k}">★</button><button type="button" class="s" data-k="${k}"><span>${esc(s.short)}</span><span class="chg"></span><small></small><span class="r"></span></button></div>`).join('')
   $('wl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = B.stocks[b.dataset.k]; if (b.classList.contains('star')) return asUser(() => { user.stars = flip(user.stars, s.name) }); pickStock(s) }
   $('wlOwn').onclick = e => { if (e.target.closest('button')) pickStock(T.own) }
@@ -444,7 +445,7 @@ function stopDesk() { clearInterval(deskClock); deskClock = 0; $('tPlay').textCo
 function playDesk(until = lastDay()) {
   stopDesk(); if (T.pos >= until) { until = lastDay(); if (T.pos >= until) T.pos = firstDay() }
   T.until = until; T.pick = null; $('tPlay').textContent = 'Pause'
-  deskClock = setInterval(() => { T.pos++; paintDesk(); if (T.pos >= until) stopDesk() }, 420 / T.speed)
+  deskClock = setInterval(() => { T.pos++; paintDesk(); if (T.pos >= until) stopDesk() }, DAY_MS / T.speed)
 }
 const lastDay = () => T.stock.adj.length - 1, firstDay = () => Math.min(60, Math.ceil(lastDay() / 2))
 const pickStock = s => { if (!s) return; if (!!s.own !== !!T.stock.own) stopDesk(); T.stock = s; T.pick = null; paintDesk() }
@@ -467,6 +468,7 @@ function paintDesk() {
   $('tDay').min = firstDay(); $('tDay').max = lastDay()
   const s = T.stock, i = T.pick ?? T.pos, r = s.adj, chg = r[i].adjClose / r[i - 1].adjClose - 1, me = stored()
   $('tName2').textContent = s.name; $('tLast').textContent = rs(r[i].adjClose); $('tChg').innerHTML = signed(chg) + ' that day'; $('deskDate').textContent = day(T.stock.adj[T.pos].date); $('tDay').value = T.pos; $('tDay').setAttribute('aria-valuetext', day(T.stock.adj[T.pos].date))
+  $('tNote').textContent = s.own ? 'Replay of past days from your file. Each step is one trading day.' : 'Replay, not live prices. These demo stocks are made up, and each step is one trading day.'
   readout(i)
   // the day in one plain sentence
   const today = s.alerts.filter(a => a.i === i).sort((a, b) => SERIOUS.includes(b.rule) - SERIOUS.includes(a.rule) || b.score - a.score)[0], last = s.alerts.filter(a => a.i < i && a.i > i - WEEK).at(-1)
@@ -534,7 +536,7 @@ const pressTile = name => document.querySelectorAll('#tiles button').forEach(b =
 function stopBoard() { clearInterval(boardClock); boardClock = 0; $('bPlay').textContent = 'Play' }
 function playBoard(until = demo.dates.length - 1) {
   stopBoard(); if (B.at >= until) B.at = 40; $('bPlay').textContent = 'Pause'
-  boardClock = setInterval(() => { B.at++; paintBoard(); if (B.at >= until) stopBoard() }, 280)
+  boardClock = setInterval(() => { B.at++; paintBoard(); if (B.at >= until) stopBoard() }, 900)
 }
 function setUpBoard() {
   const mk = new Map(demo.dates.map((d, i) => [d, demo.market[i]]))
@@ -550,7 +552,7 @@ function setUpBoard() {
   new IntersectionObserver((seen, me) => { // the first time it's on screen, play the weeks up to the crash
     if (!seen.some(x => x.isIntersecting)) return
     me.disconnect(); if (boardSeen) return
-    boardSeen = true; const end = demo.dates.indexOf(PUMP[1]); B.at = end - 22; paintBoard(); playBoard(end)
+    boardSeen = true; const end = demo.dates.indexOf(PUMP[1]); B.at = end - 10; paintBoard(); playBoard(end)
   }, { threshold: .35 }).observe($('tiles'))
 }
 function paintBoard() {
@@ -587,7 +589,7 @@ function newRound() {
 const signs = i => new Set(G.alerts.filter(a => a.i <= i && a.i > i - RECENT).map(a => a.rule))
 function play() {
   stopReplay(); $('rPlay').textContent = 'Pause'
-  clock = setInterval(() => { if (G.at >= +$('rDay').max) return stopReplay(); G.at++; paint(); if (G.at >= +$('rDay').max) stopReplay() }, 130)
+  clock = setInterval(() => { if (G.at >= +$('rDay').max) return stopReplay(); G.at++; paint(); if (G.at >= +$('rDay').max) stopReplay() }, 300)
 }
 function paint() {
   $('rDay').value = G.at; $('rDay').setAttribute('aria-valuetext', day(G.adj[G.at].date))
