@@ -25,7 +25,8 @@ const pctPlus = (x, n = 1) => plus(x * 100, n) + '%'
 const WINDOW = 20, MIN_OBS = 15
 
 /** rows: one stock, oldest first: {date, open, high, low, close, adjOpen, adjClose, adjVolume, deliv, mkt} */
-export function evaluate(rows) {
+// measures: optional array that collects each day's figures, so a page can show them next to the limits
+export function evaluate(rows, measures) {
   const n = rows.length, col = k => rows.map(r => r[k])
   const close = col('adjClose'), vol = col('adjVolume'), deliv = col('deliv')
   const ret = close.map((c, i) => i ? c / close[i - 1] - 1 : nan)
@@ -59,6 +60,7 @@ export function evaluate(rows) {
       add('delivery_anomaly', 0.6, `Delivery ${fix(r.deliv)}% vs usual ${fix(dMean)}% on ${fix(volRatio, 1)}x volume (speculative churn)`)
     const near = [0.05, 0.1, 0.2].some(b => Math.abs(b - Math.abs(R)) <= 0.0025)
     hits[i] = near && ((Math.abs(r.close - r.high) <= 0.01 && R > 0) || (Math.abs(r.close - r.low) <= 0.01 && R < 0))
+    measures?.push({ i, volRatio, volZ, move: R, moves: Math.abs(retZ), deliv: r.deliv, usualDeliv: dMean, gap, ret5, vol5, ret3, limitDays: hits[i] ? hits[i - 1] ? 2 : 1 : 0 })
     if (hits[i] && hits[i - 1]) add('circuit_streak', 0.7, `Second straight day closing at a ${pct(Math.abs(R), 0)} circuit`)
     if (Math.abs(gap) > 0.05) add('gap', 0.4 + Math.abs(gap) / 0.25, `Opened ${pctPlus(gap)} away from the previous close`)
     if (pumps.slice(Math.max(0, i - 5), i).some(Boolean) && ret3 <= -0.15)
@@ -139,6 +141,54 @@ export function adjust(rows, splits, market = () => 0) {
   })
 }
 
+// ---------- how unusual is a day? ----------
+/** The model's seven figures for each day, as features() in train_model.py; null while there is too little history */
+export function dayFeatures(rows) {
+  const vol = rows.map(r => r.adjVolume), close = rows.map(r => r.adjClose), kept = rows.map(r => r.deliv)
+  const ret = close.map((c, i) => i ? c / close[i - 1] - 1 : nan), logv = vol.map(v => Math.log(Math.max(v, 1)))
+  const range = rows.map(r => Math.log(Math.max((r.high - r.low) / r.close, 1e-4)))
+  const prev = (s, i, back, f) => { const w = s.slice(Math.max(0, i - back - WINDOW + 1), Math.max(0, i - back + 1)).filter(x => !Number.isNaN(x)); return w.length >= MIN_OBS ? f(w) : nan }
+  return rows.map((r, i) => {
+    const sd = prev(ret, i, 1, std), drop = (prev(kept, i, 1, mean) - r.deliv) / prev(kept, i, 1, std)
+    const x = [Math.abs(ret[i]) / sd, (logv[i] - prev(logv, i, 1, mean)) / prev(logv, i, 1, std), Number.isNaN(drop) ? 0 : drop,
+      i ? Math.abs(r.adjOpen / close[i - 1] - 1) / sd : nan, range[i] - prev(range, i, 1, mean),
+      i >= 5 ? Math.abs(close[i] / close[i - 5] - 1) / (prev(ret, i, 6, std) * Math.sqrt(5)) : nan,
+      i >= 4 ? Math.log(mean(vol.slice(i - 4, i + 1)) / prev(vol, i, 6, mean)) : nan]
+    return x.every(Number.isFinite) ? x.map(v => Math.min(10, Math.max(-10, v))) : null
+  })
+}
+/** Isolation forest: ordinary days need many splits to single out, unusual ones only a few */
+export function rarity(model, x) {
+  let total = 0
+  for (const t of model.trees) { let n = t[0]; while (n[0] >= 0) n = t[Math.fround(x[n[0]]) <= n[1] ? n[2] : n[3]]; total += n[1] }
+  const m = model.sample, c = 2 * (Math.log(m - 1) + 0.5772156649) - 2 * (m - 1) / m
+  return 2 ** (-total / model.trees.length / c)
+}
+/** {rank: share of training days this day is rarer than, why: each figure's part in it} */
+export function judge(model, x) {
+  const s = rarity(model, x), q = [...Array.from({ length: 99 }, (_, i) => i / 100), .985, .99, .995, .999, 1], r = model.ranks
+  let k = r.findIndex(v => v > s); if (k < 0) k = r.length
+  const rank = k === 0 ? 0 : k === r.length ? .999 : Math.min(.999, q[k - 1] + (s - r[k - 1]) / (r[k] - r[k - 1] || 1) * (q[k] - q[k - 1]))
+  const part = x.map((_, i) => Math.max(0, s - rarity(model, x.map((v, j) => j === i ? model.typical[j] : v)))), sum = part.reduce((a, b) => a + b, 0) || 1
+  return { score: s, rank, why: part.map(p => p / sum) }
+}
+
+/** A stock drawn by hand: 30 ordinary days, then the visitor's own. levels: price against the start (0.1 = 10% up);
+ *  volumes: 1 = usual; kept: % of shares buyers kept. The ordinary days match the medians of eight real NSE stocks. */
+export const DRAWN_FROM = 30
+export function drawnStock({ levels, volumes, kept, sigma = 0.016, atLimit = false, jump = false }) {
+  const z = Array.from({ length: DRAWN_FROM }, (_, i) => Math.sin(i * 2.4) + Math.sin(i * 5.1 + 1)), m = mean(z), s = std(z), unit = z.map(x => (x - m) / s)
+  const usual = unit.map((_, i) => Math.exp(0.4 * unit[(i * 7 + 3) % DRAWN_FROM])), avg = mean(usual)
+  let p = 100; const rows = []
+  const push = (close, volume, deliv, calm) => {
+    const i = rows.length, open = calm || !jump ? p : close, high = Math.max(open, close), low = Math.min(open, close)
+    rows.push({ date: new Date(DAY * (20000 + i)).toISOString().slice(0, 10), open, close, high: atLimit && !calm ? high : high * 1.004, low: atLimit && !calm ? low : low * 0.996, volume, deliv }); p = close
+  }
+  unit.forEach((u, i) => push(p * (1 + sigma * u), 1e6 * usual[i] / avg, 58 + 7 * unit[(i * 11 + 5) % DRAWN_FROM], true))
+  const base = p; levels.forEach((l, k) => push(base * (1 + l), 1e6 * volumes[k], kept, false))
+  return adjust(rows, [])
+}
+
 // ---------- mutual funds ----------
 /** mfapi.in rows (newest first, dd-mm-yyyy) to [{date, nav}], oldest first */
 export const navRows = data => data.map(r => ({ date: isoDate(r.date), nav: +r.nav })).filter(r => r.date && r.nav > 0).sort((a, b) => a.date < b.date ? -1 : 1)
@@ -166,16 +216,18 @@ export function fundStats(nav, riskFree = 0.065) {
 }
 /** A fixed amount on the same day of every month, bought at the next available NAV */
 export function sip(nav, amount, start) {
-  const flows = [], end = nav.at(-1); let units = 0, i = 0
+  const flows = [], points = [], end = nav.at(-1); let units = 0, i = 0
   const first = nav[0].date > start ? nav[0].date : start
   for (let k = 0; ; k++) {
     const due = monthsBack(first, -k)
     if (due > end.date) break
     while (nav[i].date < due) i++
     units += amount / nav[i].nav; flows.push([nav[i].date, -amount])
+    points.push({ date: nav[i].date, invested: amount * flows.length, value: units * nav[i].nav })
   }
   const invested = amount * flows.length, value = units * end.nav
-  return { first, months: flows.length, invested, value, rate: flows.length > 1 ? xirr([...flows, [end.date, value]]) : null }
+  points.push({ date: end.date, invested, value })
+  return { first, months: flows.length, invested, value, points, rate: flows.length > 1 ? xirr([...flows, [end.date, value]]) : null }
 }
 
 // ---------- portfolio ----------

@@ -3,98 +3,263 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>India Market Check: is this stock’s trading unusual?</title>
-<meta name="description" content="Check any NSE stock for unusual trading, look up any Indian mutual fund, and track your own portfolio. Free, no account.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111a2e'/%3E%3Cpath d='M6 22l7-8 5 4 8-11' fill='none' stroke='%23338ced' stroke-width='3'/%3E%3C/svg%3E">
+<title>India Market Surveillance: check a stock before you trust the rise</title>
+<meta name="description" content="A data pipeline and seven rules that flag unusual trading in Indian stocks. Test a stock, compare mutual funds and track a portfolio in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300463c'/%3E%3Cpath d='M6 22l7-8 5 4 8-11' fill='none' stroke='%23e6f5c8' stroke-width='3'/%3E%3C/svg%3E">
 <style>
-:root { color-scheme:dark; --bg:#0b1120; --card:#111a2e; --field:#18233c; --line:#24314e; --edge:#5d7099; --ink:#e6ebf5; --muted:#a3b0c8; --s1:#338ced; --s2:#e76624; --flag:#d28e05; --link:#8fc1ff }
-* { box-sizing:border-box; margin:0 }
+@font-face { font-family:"Inter Tight"; src:url(fonts/inter-tight.woff2) format("woff2"); font-weight:100 900; font-display:swap }
+:root { color-scheme:light; --navy:#262038; --navy2:#332b4c; --blue:#5a45e6; --mint:#e7e3ff; --coral:#ff6f59; --ink:#1b1828; --muted:#5f5c66; --line:#dcdbe0; --soft:#f3f2f5; --alert:#c93a22 }
+* { box-sizing:border-box; margin:0; min-width:0 }
 [hidden] { display:none !important }
-body { background:var(--bg); color:var(--ink); font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif }
-.wrap { max-width:1080px; margin:0 auto; padding:20px 20px 64px }
-a { color:var(--link) }
-h1 { font-size:32px; line-height:1.2; letter-spacing:-.01em; text-wrap:balance } h2 { font-size:20px; line-height:1.3 } h3 { font-size:16px }
-.muted { color:var(--muted); font-size:14.5px }
-header { display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--line) }
-.brand { font-weight:700; color:var(--ink); text-decoration:none }
-nav { display:flex; flex-wrap:wrap; gap:4px }
-nav a { color:var(--muted); text-decoration:none; padding:9px 13px; border-radius:8px; font-size:15px }
-nav a:hover { color:var(--ink) } nav a[aria-current] { color:var(--ink); background:var(--field) }
-.intro { margin:32px 0 22px; max-width:680px } .intro p { margin-top:8px; color:var(--muted); font-size:17px }
-.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:16px }
+html { scroll-padding-top:16px }
+body { background:#fff; color:var(--ink); font:17px/1.55 "Inter Tight","Segoe UI",system-ui,sans-serif; overflow-x:clip }
+.w { max-width:1240px; margin:0 auto; padding:0 max(16px,5vw) }
+a { color:var(--blue) } strong { font-weight:650 }
+h1 { font-size:clamp(34px,4.6vw,58px); line-height:1.04; letter-spacing:-.022em; font-weight:700; text-wrap:balance }
+h2 { font-size:clamp(21px,2vw,26px); line-height:1.2; letter-spacing:-.01em; font-weight:700 }
+.muted { color:var(--muted); font-size:15.5px }
+.navy { background:var(--navy); color:#fff } .blue { background:#372e6b; color:#fff } .soft { background:var(--soft) }
+.navy .muted { color:#cccad5 } .blue .muted { color:#e4e0f7 } .navy a:not(.btn) { color:#fff } .blue a:not(.btn) { color:#fff }
+header .w { display:flex; flex-wrap:wrap; gap:4px 20px; justify-content:space-between; align-items:center; padding-top:14px; padding-bottom:14px }
+.brand { font-weight:700; font-size:20px; text-decoration:none; display:flex; align-items:center; gap:10px }
+nav { display:flex; flex-wrap:wrap } nav a { text-decoration:none; padding:10px 14px; font-size:16.5px; font-weight:500; border-bottom:3px solid transparent } nav a:hover { border-color:#ffffff66 } nav a[aria-current] { border-color:var(--mint) }
+.top { padding-top:clamp(26px,3.4vw,50px); padding-bottom:clamp(30px,4vw,56px) } .top > .w > p, .lead { font-size:19px; margin-top:12px; max-width:620px }
+.split { display:grid; grid-template-columns:1.1fr 1fr; gap:24px 64px; align-items:end }
+.band { padding:clamp(34px,4.5vw,64px) 0 } .page { padding:clamp(28px,3.4vw,46px) 0 clamp(44px,5vw,72px) }
 .row { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:end }
-.head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 20px; align-items:baseline }
-label { display:grid; gap:5px; font-size:14px; color:var(--muted) }
-input, select, button, .btn { font:inherit; font-size:16px; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:8px; padding:9px 13px; min-height:44px; max-width:100% }
-button, .btn { cursor:pointer; text-decoration:none; display:inline-flex; align-items:center } button:hover, .btn:hover, input:hover, select:hover { border-color:var(--edge) }
-.main { background:#1f64ad; border-color:#1f64ad; font-weight:600 } .plain { background:none; border:0; color:var(--link); padding:4px 6px; min-height:36px; font-size:15px; text-decoration:underline }
-:focus-visible { outline:2px solid #8fc1ff; outline-offset:2px }
-ol.how { padding-left:20px; margin:10px 0 16px } ol.how li { margin:6px 0 }
-#drop { border:1.5px dashed var(--edge); border-radius:12px; padding:20px; display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center } #drop.over { background:var(--field); border-color:var(--link) }
-.error { color:#ffb4a8; margin-top:10px } .error:empty { display:none }
-.verdict { border-left:4px solid var(--edge); padding:2px 0 2px 16px } .verdict.warn { border-color:var(--flag) } .verdict p { margin-top:6px; max-width:720px }
-.note { background:var(--field); border-radius:10px; padding:10px 14px; font-size:15px; margin-top:14px }
-.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:16px; margin-top:16px } .stats strong { display:block; font-size:23px; line-height:1.3; font-variant-numeric:tabular-nums } .stats span { color:var(--muted); font-size:14px }
-.legend { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; color:var(--muted) } .legend svg { vertical-align:-1px; margin-right:6px }
-.chart { position:relative; touch-action:pan-y; margin-top:12px } .chart svg { display:block; width:100% }
-.tip { position:absolute; top:8px; pointer-events:none; background:var(--bg); border:1px solid var(--edge); border-radius:8px; padding:8px 10px; font-size:13.5px; max-width:270px; display:none; z-index:2 }
-.scroll { overflow-x:auto; margin-top:12px }
-table { width:100%; border-collapse:collapse; font-size:15px } th { text-align:left; font-weight:600; color:var(--muted); font-size:14px } th, td { padding:10px 14px 10px 0; border-bottom:1px solid var(--line); vertical-align:top }
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 20px; align-items:end }
+label { display:grid; gap:5px; font-size:15px; font-weight:500 }
+input, select, button, .btn { font:inherit; font-size:17px; color:var(--ink); background:#fff; border:1px solid #aeadb4; border-radius:10px; padding:9px 14px; min-height:48px; max-width:100% }
+button, .btn { cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; font-weight:600 } button:hover, .btn:hover { border-color:var(--ink) }
+.main { background:var(--coral); border-color:var(--coral); color:#2b0700 } .main:hover { background:#ff8573; border-color:#ff8573 }
+.plain { background:none; border:0; color:var(--blue); padding:4px 6px; min-height:40px; font-size:16px; text-decoration:underline }
+:focus-visible { outline:3px solid #ffb02e; outline-offset:2px }
+.find { position:relative; flex:1 1 320px; color:inherit } .find input { width:100% } .big input { min-height:62px; font-size:19px; border:0; border-radius:14px; padding:0 22px }
+.results { position:absolute; left:0; right:0; top:100%; margin-top:6px; background:#fff; color:var(--ink); border:1px solid #aeadb4; border-radius:14px; max-height:340px; overflow:auto; z-index:5; box-shadow:0 18px 40px #110e1933 } .results button { display:block; width:100%; text-align:left; border:0; border-radius:0; font-size:16px; font-weight:500; padding:12px 18px } .results button:hover, .results button:focus { background:var(--soft) } .results p { padding:14px 18px } .results .muted { color:var(--muted) }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px } .chips button { background:none; color:inherit; border-color:#ffffff80; border-radius:99px; min-height:44px; font-size:16px; font-weight:500; padding:6px 17px } .chips button:hover { background:#ffffff1f; border-color:#fff }
+#story { margin-top:14px } #story svg { display:block; width:100% }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:22px } .cards a { background:#fff; color:var(--ink) !important; border-radius:16px; padding:20px; text-decoration:none; display:block } .cards a:hover { background:var(--mint) } .cards span { display:block; font-size:16px; line-height:1.35; min-height:2.7em; color:var(--muted) } .cards b { font-size:27px; letter-spacing:-.01em } .cards svg { display:block; width:100%; margin:10px 0 } .cards i { font-style:normal; font-weight:600 }
+.jobs { display:grid; grid-template-columns:repeat(3,1fr); gap:32px 44px; margin-top:26px } .jobs p { margin:8px 0 14px; color:var(--muted) }
+.pic { display:grid; grid-template-columns:.8fr 1.5fr; gap:30px 56px; align-items:center }
+#drop { border:2px dashed #ffffff8c; border-radius:16px; padding:22px; display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center } #drop span { flex:1 1 180px } #drop.over { background:var(--navy2); border-color:var(--mint) }
+ol.how { padding-left:22px; font-size:18px } ol.how li { margin:7px 0 }
+.error { color:var(--alert); margin-top:12px; font-weight:500 } .error:empty { display:none } .navy .error { background:#fff; border-radius:10px; padding:10px 14px }
+.report { display:grid; grid-template-columns:.85fr 1.15fr; gap:18px; margin-top:20px } .verdict { background:var(--navy); color:#fff; border-radius:20px; padding:30px; display:flex; flex-direction:column; justify-content:space-between; gap:26px } .verdict.some { background:var(--blue) } .verdict.bad { background:#b9301a } .verdict b { font-size:clamp(66px,8.4vw,112px); line-height:.92; letter-spacing:-.045em; display:block } .verdict h2 { font-size:28px } .verdict p { margin-top:8px }
+.checks { background:var(--soft); border-radius:20px; padding:10px 26px; list-style:none } .checks li { display:grid; grid-template-columns:28px 1fr 1.25fr; gap:14px; align-items:center; padding:13px 0; border-bottom:1px solid var(--line) } .checks li:last-child { border:0 } .checks span { color:var(--muted); font-size:15.5px; text-align:right; line-height:1.35 }
+.card { margin-top:40px } .note { background:var(--mint); border-radius:12px; padding:12px 18px; margin-top:18px }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:20px 28px; margin-top:22px } .stats strong { display:block; font-size:clamp(25px,2.6vw,34px); line-height:1.2; letter-spacing:-.015em; font-weight:700; font-variant-numeric:tabular-nums } .stats span { color:var(--muted); font-size:15.5px }
+.legend { display:flex; flex-wrap:wrap; gap:4px 20px; font-size:15.5px; color:var(--muted) } .legend svg { vertical-align:-1px; margin-right:7px }
+.chart { position:relative; touch-action:pan-y; margin-top:14px; min-height:300px } .chart svg { display:block; width:100% }
+.tip { position:absolute; top:8px; pointer-events:none; background:var(--ink); color:#fff; border-radius:10px; padding:10px 13px; font-size:14.5px; max-width:270px; display:none; z-index:2 }
+.scroll { overflow-x:auto; margin-top:14px }
+table { width:100%; border-collapse:collapse; font-size:16px } th { text-align:left; font-weight:600; color:var(--muted); font-size:15px } th, td { padding:12px 16px 12px 0; border-bottom:1px solid var(--line); vertical-align:top }
 .n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums } .d { white-space:nowrap }
-.bar { display:block; height:8px; border-radius:0 4px 4px 0; background:var(--s1); min-width:2px }
-.find { position:relative; flex:1 1 320px } .find input { width:100% }
-.results { position:absolute; left:0; right:0; top:100%; margin-top:4px; background:var(--field); border:1px solid var(--edge); border-radius:10px; max-height:320px; overflow:auto; z-index:5 } .results button { display:block; width:100%; text-align:left; border:0; border-radius:0; background:none; font-size:15px } .results button:hover, .results button:focus { background:#24314e } .results p { padding:12px }
-figure { margin:0 } figure img { display:block; width:100%; height:auto; border-radius:10px; background:#fff } figcaption { color:var(--muted); font-size:14.5px; margin-top:8px }
-.two { display:grid; grid-template-columns:1.7fr 1fr; gap:20px; align-items:start; margin-top:20px }
-ol.flow { list-style:none; padding:0; margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px 22px } ol.flow li { border-top:2px solid var(--s1); padding-top:8px } ol.flow span { display:block; color:var(--muted); font-size:14.5px }
-footer { margin-top:32px; color:var(--muted); font-size:14px; max-width:760px }
-@media (max-width:720px) { h1 { font-size:26px } .wrap { padding:14px 14px 48px } .card { padding:16px } nav { width:100%; justify-content:space-between } nav a { padding:9px 8px; font-size:14.5px } .intro { margin:22px 0 16px } .two { grid-template-columns:1fr }
+.bar { display:block; height:9px; border-radius:0 4px 4px 0; background:var(--blue); margin-top:4px }
+form .row + .row { margin-top:14px }
+figure img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--line) } figcaption { color:var(--muted); font-size:15.5px; margin-top:10px }
+.two { display:grid; grid-template-columns:1.8fr 1fr; gap:28px; align-items:start; margin-top:30px }
+ol.flow { list-style:none; padding:0; margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:26px 40px } ol.flow strong { font-size:20px } ol.flow span { display:block; color:var(--muted) }
+footer { padding:34px 0 44px; font-size:15.5px } footer p { max-width:820px }
+@media (max-width:860px) { .split, .pic, .report, .two { grid-template-columns:1fr } .cards { grid-template-columns:1fr 1fr; gap:12px } .cards a { padding:16px } .cards b { font-size:23px } .jobs, ol.flow { grid-template-columns:1fr; gap:24px } }
+@media (max-width:720px) { header .w { padding-bottom:4px } nav { width:100%; justify-content:space-between } nav a { padding:9px 4px; font-size:16px } .checks { padding:6px 18px } .checks li { grid-template-columns:28px 1fr } .checks span { grid-column:2; text-align:left; margin-top:-10px }
   .row > label { flex:1 1 42% } .row > label input, .row > label select { width:100% }
-  .stack thead { display:none } .stack tr { display:block; padding:10px 0; border-bottom:1px solid var(--line) } .stack td { display:flex; justify-content:space-between; gap:16px; border:0; padding:3px 0; white-space:normal; text-align:right } .stack td::before { content:attr(data-l); color:var(--muted); text-align:left; flex:none } .stack td.why { display:block; text-align:left } .stack td.why::before { display:none } }
+  .stack thead { display:none } .stack tr { display:block; padding:10px 0; border-bottom:1px solid var(--line) } .stack td { display:flex; justify-content:space-between; gap:16px; border:0; padding:4px 0; white-space:normal; text-align:right } .stack td::before { content:attr(data-l); color:var(--muted); text-align:left; flex:none } .stack td.why { display:block; text-align:left } .stack td.why::before { display:none } }
+input[type=range] { width:100%; padding:0; border:0; background:none; min-height:44px; accent-color:var(--blue); cursor:pointer } .navy input[type=range] { accent-color:var(--coral) }
+.sliders { display:grid; grid-template-columns:1fr 1fr; gap:14px 44px; margin-top:18px } .sliders label span { display:flex; justify-content:space-between; gap:12px; align-items:baseline } .sliders b { font-size:24px; font-variant-numeric:tabular-nums }
+.game { display:grid; grid-template-columns:1.55fr 1fr; gap:26px 44px; align-items:start; margin-top:20px } #rChart { min-height:250px } #rChart svg { display:block; width:100% }
+.lights { list-style:none; padding:0 } .lights li { display:flex; gap:13px; align-items:center; padding:9px 0; border-bottom:1px solid #4b4367; color:#c3c0cc; font-weight:500 } .lights li::before { content:""; width:16px; height:16px; border-radius:50%; border:2px solid #7f7991; flex:none } .lights li.on { color:#fff; font-weight:700 } .lights li.on::before { background:var(--coral); border-color:var(--coral); box-shadow:0 0 0 5px #ff6f5944 }
+#rAsk { margin-top:20px; min-height:128px } #rAsk h2 { margin-bottom:14px } #rAsk p { max-width:680px; margin-top:6px }
+.board { list-style:none; padding:0; margin-top:18px } .board li { display:grid; grid-template-columns:minmax(0,1.1fr) 1.5fr 110px; gap:16px; align-items:center; padding:9px 0 } .board i { display:block; height:16px; border-radius:0 5px 5px 0 } .board b { text-align:right; font-variant-numeric:tabular-nums }
+.picked { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px } .picked button { font-size:16px; font-weight:500; gap:10px }
+@media (max-width:860px) { .game { grid-template-columns:1fr } .lights { columns:2; column-gap:22px } .lights li { font-size:15px; break-inside:avoid; gap:9px } } @media (max-width:720px) { .sliders { grid-template-columns:1fr } .board li { grid-template-columns:1fr auto; gap:4px 12px } .board i { grid-column:1 / -1; grid-row:2 } #rAsk .row > button { flex:1 1 40% } }
+#draw { position:relative; user-select:none; -webkit-user-select:none } #draw svg { display:block; width:100% } #draw .hit { cursor:ns-resize; touch-action:none } #draw .hit:focus { outline:none } #draw .hit:focus-visible { stroke:#ffb02e; stroke-width:3 }
+.lights li { align-items:flex-start } .lights li::before { margin-top:4px } .lights small { display:block; font-size:14.5px; font-weight:400; line-height:1.35; color:#dbd9e2 }
+.score { display:flex; gap:18px; align-items:center; border-radius:18px; background:var(--navy2); padding:16px 22px; margin-bottom:8px; transition:background .25s } .score b { flex:none; font-size:56px; line-height:1; white-space:nowrap; letter-spacing:-.04em } .score.some { background:var(--blue) } .score.bad { background:#b9301a } .score strong { font-size:20px; line-height:1.25 }
+.presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px } .presets button { background:none; color:#fff; border-color:#ffffff80; border-radius:99px; min-height:44px; font-size:16px; font-weight:500 } .presets button[aria-pressed=true] { background:var(--mint); color:var(--navy); border-color:var(--mint) }
+.dials { display:grid; grid-template-columns:1.2fr 1fr; gap:12px 34px; margin-top:14px; align-items:end } .dials label span { display:flex; justify-content:space-between } .ticks { display:flex; flex-wrap:wrap; gap:4px 26px; margin-top:10px } .ticks label { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer } .ticks input { width:22px; height:22px; min-height:0; accent-color:var(--coral) }
+.tiles { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:20px } .tiles button { display:block; text-align:left; border:0; border-radius:14px; padding:14px 16px; background:#fff; transition:background .2s, color .2s } .tiles button:hover { box-shadow:0 0 0 3px #ffffff80 } .tiles span { display:block; font-size:16px; font-weight:600 } .tiles b { font-size:23px; font-variant-numeric:tabular-nums } .tiles svg { display:block; width:100%; height:44px; margin:6px 0 } .tiles i { font-style:normal; font-size:15px; font-weight:500; color:var(--muted); display:block; line-height:1.3; min-height:2.6em }
+.tiles .warn { background:#ffd9cf } .tiles .warn i { color:#7d1f0c; font-weight:600 } .tiles .alarm { background:#b9301a; color:#fff } .tiles .alarm i { color:#fff; font-weight:600 } .tiles button[aria-pressed=true] { box-shadow:0 0 0 4px var(--mint) }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.blue input[type=range] { accent-color:var(--mint) }
+@media (max-width:1000px) { .tiles { grid-template-columns:repeat(3,1fr) } } @media (max-width:860px) { #p-stock .lights { columns:1 } #p-stock .game { display:flex; flex-direction:column; align-items:stretch; gap:14px } #p-stock .game > div { display:contents } #drawScore { order:-1; position:sticky; top:8px; z-index:3; padding:10px 18px; margin:0 } #drawScore strong { font-size:16.5px } } @media (max-width:720px) { .tiles { grid-template-columns:1fr 1fr; gap:10px } .tiles button { padding:12px } .tiles span { font-size:15px } .dials { grid-template-columns:1fr } .score b { font-size:38px } }
+@font-face { font-family:Mono; src:url(fonts/mono.woff2) format("woff2"); font-display:swap }
+header { background:#fff; border-bottom:1px solid var(--line) } header .brand { color:var(--navy) } nav a { color:var(--ink) } nav a:hover { border-color:var(--line) } nav a[aria-current] { border-color:var(--blue) }
+.main { background:var(--blue); border-color:var(--blue); color:#fff } .main:hover { background:#4735c2; border-color:#4735c2 }
+.paper { background-color:#ecebef; background-image:linear-gradient(#d4d3da55 1px,transparent 1px),linear-gradient(90deg,#d4d3da55 1px,transparent 1px); background-size:32px 32px } .paper h1 { color:var(--navy) }
+.paper .chips button { background:#fff; border-color:#aeadb4 } .paper .chips button:hover { background:var(--mint); border-color:var(--navy) } .paper .big input { border:1px solid #aeadb4 }
+.tool { padding-top:28px; padding-bottom:28px } .intro { display:grid; grid-template-columns:1.05fr 1fr; gap:10px 56px; align-items:end } .intro h1 { font-size:clamp(31px,3.5vw,46px) } .intro p { font-size:18px }
+.console { display:grid; grid-template-columns:1.12fr 1fr; background:#fff; border:1px solid #c8c7ce; border-radius:14px; margin-top:22px } .set { padding:18px 24px 16px } .read { border-left:1px solid var(--line); padding:18px 24px 10px }
+.console .presets { margin:0 0 4px } .console .presets button { color:var(--ink); border-color:#aeadb4; min-height:40px; padding:5px 14px; font-size:15.5px; border-radius:8px } .console .presets button:hover { background:var(--soft) } .console .presets button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:#fff }
+.console .dials { margin-top:8px } .console input[type=range], .console .ticks input { accent-color:var(--blue) } .console .ticks { margin-top:2px } #draw .hit:focus-visible { stroke:var(--blue) }
+.score { color:#fff; background:var(--navy); border-radius:10px } .score b { font-size:44px }
+.rules { font-size:16px } .rules th { padding:8px 10px 8px 0; font-size:14.5px } .rules td { padding:9px 10px 9px 0; vertical-align:middle; line-height:1.3 } .rules tr:last-child td { border:0 } .rules td:first-child { font-weight:600; padding-left:24px; position:relative } .rules th:first-child { padding-left:24px } .rules td:first-child::before { content:""; position:absolute; left:2px; top:50%; width:11px; height:11px; margin-top:-5.5px; border-radius:50%; background:#aba6bb } .rules .on td:first-child::before { background:#d8361d; border-radius:2px } .rules .on td:nth-child(2) { color:#b9301a; font-weight:600 } .rules td + td { font-family:Mono,Consolas,monospace; font-size:14.5px } .rules td:last-child { color:var(--muted); padding-right:0 }
+.facts { display:grid; grid-template-columns:1.35fr repeat(4,1fr); margin-top:16px; background:var(--navy); color:#fff; border-radius:14px } .facts > div { padding:14px 22px; border-left:1px solid #4b4367 } .facts .cap { border:0; font-weight:650; font-size:17px; align-self:center } .facts .cap span, .facts dt { display:block; font-weight:400; font-size:15px; color:#cccad5; line-height:1.35 } .facts dd { font-size:27px; font-weight:700; line-height:1.25; font-variant-numeric:tabular-nums }
+.big2 { font-size:clamp(27px,3vw,40px); letter-spacing:-.018em; line-height:1.1; text-wrap:balance } h3 { font-size:21px; line-height:1.3; font-weight:650 }
+.why { display:grid; grid-template-columns:.85fr 1.25fr; gap:28px 64px; align-items:center } .why p { margin-top:14px; font-size:18px }
+.steps { display:grid; grid-template-columns:repeat(6,1fr); margin-top:30px } .steps button { display:block; text-align:left; background:none; color:#fff; border:0; border-top:3px solid #5d5478; border-radius:0; padding:20px 12px 16px 0; position:relative; font-size:19px } .steps button::before { content:""; position:absolute; top:-9px; left:0; width:15px; height:15px; border-radius:50%; background:var(--navy); border:3px solid #827c97 } .steps button:hover::before { border-color:#fff } .steps button[aria-selected=true] { border-top-color:var(--mint) } .steps button[aria-selected=true]::before { background:var(--mint); border-color:var(--mint) } .steps span { display:block; font:400 14.5px/1.4 Mono,Consolas,monospace; color:#c3c0cc }
+.step { display:grid; grid-template-columns:1fr 1.25fr; gap:24px 48px; background:var(--navy2); border-radius:14px; padding:26px 30px; margin-top:10px } .step p { margin-top:10px } .step pre { font:14.5px/1.6 Mono,Consolas,monospace; background:#161321; border-radius:10px; padding:18px 20px; overflow-x:auto; white-space:pre; color:#e7e3ff } .step figcaption { color:#cccad5 }
+.found { display:grid; grid-template-columns:1fr 1fr; gap:36px 72px; margin-top:30px } .bars { list-style:none; padding:0; margin-top:16px } .bars li { display:grid; grid-template-columns:200px 1fr 44px; gap:14px; align-items:center; padding:7px 0 } .bars i { height:16px; background:var(--blue); border-radius:0 4px 4px 0 } .bars b { text-align:right; font-variant-numeric:tabular-nums }
+.proof td:last-child { text-align:right; font-weight:650; white-space:nowrap; padding-right:0 } .proof { margin-top:10px } .fixes td:first-child { font-weight:600 }
+.uses { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:26px } .uses a { display:flex; flex-direction:column; background:#fff; color:var(--ink) !important; text-decoration:none; border-radius:14px; padding:24px } .uses a:hover { background:var(--mint) } .uses p { margin:8px 0 18px; flex:1 } .uses span { color:var(--blue); font-weight:650; text-decoration:underline }
+.limits { display:grid; grid-template-columns:1fr 1fr; gap:32px 72px } .limits p { margin-top:10px }
+.lead-in { display:grid; grid-template-columns:1fr 1fr; gap:28px 64px; align-items:center; padding-top:40px; padding-bottom:44px } .lead-in > div > p:not(.error) { font-size:19px; margin-top:12px } .paper #drop { background:#fff; border-color:#9895a1 } .paper #drop.over { background:var(--mint); border-color:var(--navy) } .lead-in ol.how { margin-top:16px; font-size:17px }
+@media (max-width:1000px) { .console { grid-template-columns:1fr } .read { border-left:0; border-top:1px solid var(--line) } .facts { grid-template-columns:repeat(2,1fr) } .facts .cap { grid-column:1 / -1; padding-bottom:4px } .facts > div:nth-child(2n) { border-left:0 } }
+@media (max-width:860px) { .intro, .why, .found, .limits, .lead-in, .step { grid-template-columns:1fr } .uses { grid-template-columns:1fr } .steps { grid-template-columns:repeat(3,1fr); row-gap:18px } .console { display:flex; flex-direction:column } .set, .read { display:contents } .set > *, .read > * { margin-left:16px; margin-right:16px } .console .presets { order:-2; margin:14px 16px 0 } .console #drawScore { order:-1; margin:0 16px } .console .rules { width:auto; margin-bottom:8px } .step { padding:20px 18px } }
+@media (max-width:720px) { .brand { font-size:18.5px } nav a { font-size:15px; padding:9px 2px } .rules td + td { font-size:13.5px } .rules { font-size:15px } .bars li { grid-template-columns:140px 1fr 36px; font-size:15.5px } .proof td:last-child { white-space:normal } .facts > div { padding:12px 16px } .dials { gap:8px } }
+.small { font-size:14.5px; margin:6px 0 8px } .rules td, .rules th { white-space:nowrap } .rules td:first-child { white-space:normal }
+@media (max-width:860px) { .read .small { margin:4px 16px 14px } .set .presets { padding-bottom:0 } .console { gap:0 } .console #drawScore { margin-top:12px } }
+@media (max-width:520px) { .rules, .rules tbody { display:block } .rules thead { display:none } .rules tr { display:grid; grid-template-columns:1fr auto; padding:8px 0; border-bottom:1px solid var(--line) } .rules tr:last-child { border:0 } .rules td { border:0; padding:0 } .rules td:first-child { padding-left:24px } .rules td:nth-child(2) { text-align:right } .rules td:last-child { grid-column:1 / -1; padding-left:24px } .rules td:last-child::before { content:"Limit " } }
+.mono { font-family:Mono,Consolas,monospace }
+.desk { --d0:#110e19; --d1:#1a1627; --d2:#28223b; --dl:#352d50; --dt:#b5b2c2; --up:#b9adff; --down:#ff9142; --hi:#dcd9ee; background:var(--d0); color:#fff } header { background:#110e19; border-color:#352d50 } header .brand, header nav a { color:#fff } header nav a:hover { border-color:#352d50 } header nav a[aria-current] { border-color:#b9adff } header .brand svg path { stroke:#b9adff } header .brand svg circle { fill:#dcd9ee } header nav { margin-left:auto }
+.account { min-height:42px; padding:5px 18px; font-size:16px; background:var(--blue); border-color:var(--blue); color:#fff } .account:hover { background:#4735c2 } .account.in { background:#1a1627; border-color:#b9adff }
+.tape { overflow:hidden; border-bottom:1px solid var(--dl); height:38px } .tape > div { display:flex; width:max-content; animation:tape 60s linear infinite; font:14.5px/38px Mono,Consolas,monospace } .tape:hover > div { animation-play-state:paused } .tape span { padding:0 20px; white-space:nowrap } .up { color:var(--up,#5a45e6) } .down { color:var(--down,#c93a22) } @keyframes tape { to { transform:translateX(-50%) } } @media (prefers-reduced-motion:reduce) { .tape > div { animation:none } }
+.wide { max-width:1560px; margin:0 auto; padding:18px 24px 26px } .hi { display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:space-between; align-items:center; margin-bottom:16px } .hi h1 { font-size:clamp(25px,2.5vw,36px) } .views { display:flex; background:var(--d1); border-radius:10px; padding:4px } .views button { background:none; border:0; color:var(--dt); min-height:42px; padding:6px 18px; font-size:16px } .views button[aria-selected=true] { background:var(--blue); color:#fff }
+.market { display:grid; grid-template-columns:232px minmax(0,1fr) 318px; grid-template-rows:auto auto 1fr; gap:10px; grid-template-areas:"list chart ai" "list chart seven" "list chart feed" } .list { grid-area:list } .main-chart { grid-area:chart } .ai { grid-area:ai } .seven { grid-area:seven } .feed { grid-area:feed }
+.pan { background:var(--d1); border-radius:10px; padding:14px 16px } .pan h2 { font-size:17px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; letter-spacing:0 } .pan h2 span { font-size:14px; font-weight:400; color:var(--dt) }
+.wl { margin:8px -10px 0 } .wl > div { position:relative } .wl button.s { display:grid; grid-template-columns:1fr auto; gap:0 8px; width:100%; text-align:left; background:none; color:#fff; border:0; border-radius:8px; padding:8px 10px 8px 34px; min-height:0; font-size:15.5px; line-height:1.35 } .wl button.s:hover { background:var(--d2) } .wl button.s[aria-pressed=true] { background:var(--d2); box-shadow:inset 3px 0 var(--up) } .wl small { font:13.5px Mono,Consolas,monospace; color:var(--dt) } .wl .chg { font:14px Mono,Consolas,monospace; text-align:right } .wl .r { text-align:right; font:13.5px Mono,Consolas,monospace; color:var(--dt) } .wl .hot { color:#fff; background:#b9301a; border-radius:5px; padding:0 6px }
+.wl .star { position:absolute; left:2px; top:8px; min-height:0; width:32px; height:36px; padding:0; border:0; background:none; font-size:18px; color:#716b83 } .wl .star[aria-pressed=true] { color:#ffc93c }
+.sym { display:flex; justify-content:space-between; gap:8px 20px; flex-wrap:wrap } .sym h2 { font-size:22px } .sym p { font-size:14px; color:var(--dt); min-height:21px } .last { text-align:right } @media (max-width:520px) { .last { text-align:left } .sym .last { display:flex; align-items:baseline; gap:12px } } .last b { font-size:28px; line-height:1.1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; display:block } .last span { font:15px Mono,Consolas,monospace }
+.bar { display:flex !important; flex-wrap:wrap; gap:8px 16px; height:auto !important; margin:10px 0 4px !important; background:none !important } .bar span { display:flex; background:var(--d0); border-radius:8px; padding:3px } .bar button { min-height:34px; padding:2px 12px; font-size:14.5px; border:0; background:none; color:var(--dt); border-radius:6px } .bar button:hover { color:#fff } .bar button[aria-pressed=true] { background:var(--dl); color:#fff } .bar > button { background:var(--d0) }
+#tChart { min-height:420px; cursor:crosshair; touch-action:pan-y } #tChart svg { display:block; width:100% }
+.time { display:flex; gap:12px; align-items:center; margin-top:8px } .time input { flex:1; accent-color:var(--up) } .time button { min-height:42px; padding:4px 14px; font-size:15.5px; background:var(--d2); color:#fff; border-color:var(--dl) } .time .go { background:var(--up); border-color:var(--up); color:#15102b; min-width:84px } .time b { font-size:15.5px; min-width:98px; text-align:right }
+#gauge svg { display:block; margin:2px auto 0; width:210px } #aiText { font-size:15.5px; line-height:1.4; text-align:center; min-height:44px } #aiWhy { display:grid; gap:7px; margin-top:10px } #aiWhy div { display:grid; grid-template-columns:1fr 88px; gap:10px; align-items:center; font-size:14.5px } #aiWhy i { height:8px; border-radius:4px; background:linear-gradient(90deg,var(--hi) var(--p),var(--d2) var(--p)) }
+.seven ul { list-style:none; padding:0; margin-top:8px; display:grid; gap:5px } .seven li { font-size:15px; color:var(--dt); display:flex; gap:10px; align-items:center } .seven li::before { content:""; width:10px; height:10px; border-radius:50%; border:2px solid #69627f; flex:none } .seven li.on { color:#fff; font-weight:600 } .seven li.on::before { background:var(--down); border-color:var(--down); box-shadow:0 0 0 4px #ff914240 }
+.feed ol { list-style:none; padding:0; margin-top:6px } .feed li { display:grid; grid-template-columns:1fr auto; align-items:center; border-top:1px solid var(--dl) } .feed .a { display:block; background:none; border:0; color:#fff; text-align:left; padding:8px 0; min-height:0; font-size:15px; font-weight:500; line-height:1.35 } .feed .a:hover { text-decoration:underline } .feed .a small { display:block; font-size:14px; color:var(--dt); font-weight:400 } .feed .ok { min-height:34px; padding:2px 10px; font-size:14px; background:var(--d2); border-color:var(--dl); color:#fff } .feed .done .a { color:var(--dt) } .feed .done .ok { background:none; border-color:transparent; color:var(--up) }
+.desk .console { margin-top:0; color:var(--ink) } .ai-band { padding:clamp(34px,4.5vw,64px) 0 } .ai-band .found { margin-top:0 } .ai-band td { border-color:var(--dl) } .ai-band .muted { color:var(--dt) } .factsband { background:#110e19; padding-bottom:26px } .facts { margin-top:0; background:#1a1627 } .facts > div { border-color:#352d50 }
+dialog { margin:auto; border:0; border-radius:16px; padding:28px; width:min(430px,calc(100vw - 32px)); color:var(--ink) } dialog::backdrop { background:#0f0d15cc } dialog form { display:grid; gap:14px }
+@media (max-width:1180px) { .market { grid-template-columns:minmax(0,1fr) 300px; grid-template-rows:none; grid-template-areas:"chart ai" "chart seven" "list feed" } #wl { display:grid; grid-template-columns:1fr 1fr } }
+@media (max-width:860px) { .market { grid-template-columns:minmax(0,1fr); grid-template-areas:"chart" "ai" "seven" "list" "feed" } .wide { padding:14px 12px 20px } .seven ul { grid-template-columns:1fr 1fr } .views { width:100% } .views button { flex:1; padding:6px 8px } #tChart { min-height:330px } .pan { padding:13px 12px } }
+@media (max-width:720px) { header .w { padding-bottom:4px } header nav { order:3; margin:0 } .account { padding:4px 14px } } @media (max-width:430px) { .wl .r { display:none } .brand { font-size:17px } .time b { min-width:0 } }
+body:has(#p-home:not([hidden])) header .w { max-width:1560px; padding-left:24px; padding-right:24px }
+@media (max-width:860px) { body:has(#p-home:not([hidden])) header .w { padding-left:14px; padding-right:14px } }
+:root { --c1:#5a45e6; --c2:#d9541e; --c3:#a8328f; --c4:#6d6b73; --vol:#acaab3; --flag:#e2452c; --ground:#fff }
+#tSay { margin:12px 0 4px; font-size:17px; line-height:1.4; min-height:48px; padding-left:14px; border-left:3px solid var(--dl); color:var(--dt) } #tSay.warn { border-color:var(--down); color:#fff }
+.list { display:flex; flex-direction:column } #wlOwn { margin-top:0 } #wlAdd { margin-top:10px; min-height:42px; font-size:15.5px; background:var(--d2); color:#fff; border-color:#595272 } #wlAdd:hover { border-color:#b5b2c2 } #wlMsg:empty { display:none } #wlMsg { font-size:14.5px; margin-top:8px } .hint { font-size:14px; line-height:1.4; color:var(--dt); margin-top:8px } .hint a { color:#c9c0ff } #wlOwn .s { padding-left:10px !important }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="brand" href="#stock">India Market Check</a>
-    <nav aria-label="Pages"><a href="#stock">Check a stock</a><a href="#fund">Check a fund</a><a href="#portfolio">My portfolio</a><a href="#project">The project</a></nav>
-  </header>
+<header><div class="w">
+  <a class="brand" href="#home"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18l8-8 6 4L27 3" fill="none" stroke="#262038" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="3" r="3.2" fill="#5a45e6"/></svg>India Market Surveillance</a>
+  <nav aria-label="Pages"><a href="#how">How it works</a><a href="#stock">Stocks</a><a href="#fund">Funds</a><a href="#portfolio">Portfolio</a><a href="#project">Report</a></nav>
+  <button id="account" class="account">Sign in</button>
+</div></header>
 
-  <main>
-  <section id="p-stock" hidden>
-    <div class="intro"><h1>Is this stock’s trading unusual?</h1><p>Before you trust a sudden rise, check the last year of trading. You’ll see which days stood out, and why.</p></div>
-    <div class="card">
-      <h2>Check a real NSE stock</h2>
-      <ol class="how">
-        <li>Open <a href="https://www.nseindia.com/report-detail/eq_security" target="_blank" rel="noopener">NSE’s price page</a> and type the company’s name or symbol.</li>
-        <li>Choose <strong>1Y</strong>, then download the <strong>.csv</strong> file.</li>
-        <li>Add that file here.</li>
-      </ol>
-      <div id="drop"><button class="main" id="pick">Choose the file</button><input type="file" id="file" accept=".csv,text/csv" hidden><span class="muted">or drop it here. The file is read on your device and isn’t uploaded.</span></div>
-      <p class="error" id="fileErr" role="alert"></p>
+<main>
+<section id="p-home" hidden>
+  <div class="desk"><div class="tape" aria-hidden="true"><div id="tape"></div></div><div class="wide">
+    <div class="hi"><h1>Check a stock before you trust the rise.</h1><div class="views" role="tablist" aria-label="Tool"><button type="button" role="tab" id="vMarket" aria-controls="market" aria-selected="true">Market screen</button><button type="button" role="tab" id="vDraw" aria-controls="drawing" aria-selected="false" tabindex="-1">Draw your own stock</button></div></div>
+    <div class="market" id="market" role="tabpanel" aria-labelledby="vMarket">
+      <section class="pan list" aria-label="Watchlist"><h2>Watchlist<span>Demo stocks</span></h2><div id="wl" class="wl"></div><div id="wlOwn" class="wl"></div><button type="button" id="wlAdd">Add a real stock</button><input type="file" id="wlFile" accept=".csv,text/csv" hidden><p id="wlMsg" role="status"></p><p class="hint">Use a price file from <a href="https://www.nseindia.com/report-detail/eq_security" target="_blank" rel="noopener">NSE</a>. It stays on your device.</p></section>
+      <section class="pan main-chart" aria-label="Chart">
+        <div class="sym"><div><h2 id="tName2"></h2><p id="tOhlc" class="mono"></p></div><div class="last"><b id="tLast"></b><span id="tChg"></span></div></div>
+        <div class="bar" id="tBar"><span role="group" aria-label="Period"><button type="button" data-span="30">30D</button><button type="button" data-span="60">60D</button><button type="button" data-span="120">120D</button></span><span role="group" aria-label="Chart type"><button type="button" data-mode="candles">Candles</button><button type="button" data-mode="line">Line</button></span><button type="button" data-avg="1">20-day average</button></div>
+        <p id="tSay"></p>
+        <div id="tChart"></div>
+        <div class="time"><button type="button" id="tPlay" class="go">Play</button><input type="range" id="tDay" aria-label="Trading day"><button type="button" id="tSpeed" aria-label="Playback speed">1×</button><b id="deskDate"></b></div>
+      </section>
+      <section class="pan ai" aria-label="AI score"><h2>AI score<span id="aiDay"></span></h2><div id="gauge"></div><p id="aiText"></p><div id="aiWhy"></div></section>
+      <section class="pan seven" aria-label="Seven rules"><h2>Rules<span id="ruleCount"></span></h2><ul id="tRules"></ul></section>
+      <section class="pan feed" aria-label="Alerts"><h2>Latest alerts<span id="feedCount"></span></h2><ol id="feed"></ol></section>
     </div>
-    <div class="card row"><label>No file yet? Try a made-up stock <select id="sample"></select></label><button id="exPump">A pump and crash</button><button id="exSplit">A share split</button></div>
-    <div id="stockOut"></div>
-  </section>
+    <div class="console" id="drawing" role="tabpanel" aria-labelledby="vDraw" hidden>
+      <div class="set"><div class="presets" id="presets" role="group" aria-label="Start from an example"></div>
+        <div id="draw"></div>
+        <div class="dials"><label><span>Shares kept by buyers (delivery) <b id="keptOut"></b></span><input type="range" id="kept" min="5" max="90" step="1"></label>
+          <label>Usual daily move <select id="nerves"><option value="0.008">Calm, under 1%</option><option value="0.016">Typical, about 1.5%</option><option value="0.025">Jumpy, about 2.5%</option></select></label></div>
+        <div class="ticks"><label><input type="checkbox" id="atLimit">Closed at its daily price limit</label><label><input type="checkbox" id="jumped">Moved right at the opening</label></div></div>
+      <div class="read"><div class="score" id="drawScore" role="status"><b></b><strong></strong></div>
+        <table class="rules"><thead><tr><th>Rule</th><th>Measured</th><th>Limit</th></tr></thead><tbody id="drawLights"></tbody></table><p class="muted small">Some rules need a second sign too, such as heavy trading or a pump just before.</p></div>
+    </div>
+  </div></div>
+  <div class="factsband"><div class="wide" style="padding-top:0;padding-bottom:0">
+    <dl class="facts" aria-label="Results on real NSE data"><div class="cap">On real NSE data<span>18 stocks, Oct 2023 to Dec 2026</span></div><div><dd>14,274</dd><dt>daily records checked</dt></div><div><dd>756</dd><dt>alerts raised</dt></div><div><dd>80</dd><dt>strong alerts, 80+ of 100</dt></div><div><dd>0</dd><dt>trading days missing</dt></div></dl>
+  </div></div>
 
-  <section id="p-fund" hidden>
-    <div class="intro"><h1>How has this mutual fund done?</h1><p>Search any Indian mutual fund for its latest returns and risk, and see how it compares with the Nifty 50.</p></div>
-    <div class="card"><div id="fundFind"></div></div>
-    <div id="fundOut"></div>
-  </section>
+  <div class="band"><div class="w why"><div><h2 class="big2">Raw prices can mislead you</h2>
+      <p>On 3 March this made-up stock split: each old share became five. The raw price drops 80% in a day, but nobody lost money.</p>
+      <p>The opposite happens too. A price can climb for a week while almost nobody keeps the shares. A price chart shows neither problem, so the system adjusts every price and checks who is really buying.</p></div>
+    <div><div class="legend"><span><svg width="18" height="4"><path d="M0 2h18" stroke="#d9541e" stroke-width="3"/></svg>Raw price</span><span><svg width="18" height="4"><path d="M0 2h18" stroke="#5a45e6" stroke-width="3"/></svg>Adjusted price</span></div><div class="chart" id="whyChart"></div></div></div></div>
 
-  <section id="p-portfolio" hidden>
-    <div class="intro"><h1>What is your portfolio really earning?</h1><p>Add your trades to see your profit, your yearly return and how much sits in each holding. Your trades stay in this browser.</p></div>
-    <div class="card">
-      <h2>Add a trade</h2>
-      <form id="trade" style="margin-top:12px">
+  <div class="navy band" id="how"><div class="w"><h2 class="big2">How it works, every trading day</h2>
+    <p class="lead">Airflow starts the run at 19:15 India time, after the market closes. Choose a step to see what it does to the data.</p>
+    <div class="steps" id="steps" role="tablist" aria-label="Pipeline steps"></div>
+    <div class="step" id="step" role="tabpanel" tabindex="0"></div></div></div>
+
+  <div class="band"><div class="w"><h2 class="big2">What it found, and how it was checked</h2>
+    <div class="found"><div><h3>756 alerts, by rule</h3><p class="muted">About one for every 19 daily records.</p><ul class="bars" id="ruleBars"></ul></div>
+      <div><h3>Checks on the system itself</h3><table class="proof"><tbody>
+        <tr><td>Prices and volumes that match NSE’s own files</td><td>14,274 of 14,274</td></tr>
+        <tr><td>Trading days missing</td><td>0 of 793</td></tr>
+        <tr><td>Corporate actions read, all NSE companies</td><td>6,980</td></tr>
+        <tr><td>Data tests run by dbt</td><td>31</td></tr>
+        <tr><td>Browser rules against the Python rules</td><td>Same alerts</td></tr></tbody></table></div></div>
+    <h3 style="margin-top:56px">Problems that only real data showed</h3>
+    <div class="scroll"><table class="stack fixes"><thead><tr><th>What happened</th><th>What it caused</th><th>What was done</th></tr></thead><tbody>
+      <tr><td data-l="What happened">SUZLON traded in a different NSE segment for 136 days</td><td data-l="What it caused">A false 59% jump in one day</td><td data-l="What was done">Prices from that segment are used on those days</td></tr>
+      <tr><td data-l="What happened">Zomato was renamed Eternal</td><td data-l="What it caused">One stock’s history split in two</td><td data-l="What was done">Both names lead to one stock</td></tr>
+      <tr><td data-l="What happened">NSE writes “-” when a delivery figure is missing</td><td data-l="What it caused">The cleaning step crashed</td><td data-l="What was done">It’s stored as empty, and that rule is skipped</td></tr></tbody></table></div></div></div>
+
+  <div class="blue band"><div class="w"><h2 class="big2">Where it helps</h2><div class="uses">
+    <a href="#stock"><h3>Before acting on a tip</h3><p>Load a stock’s last year from NSE and see every unusual day with its reason.</p><span>Check a stock</span></a>
+    <a href="#fund"><h3>Before choosing a fund</h3><p>Compare up to three funds with the Nifty 50, including their worst falls.</p><span>Compare funds</span></a>
+    <a href="#portfolio"><h3>When reviewing your money</h3><p>Turn all your trades into one yearly return and see where you’re too concentrated.</p><span>Open portfolio</span></a></div></div></div>
+
+  <div class="desk ai-band"><div class="w found"><div><h2 class="big2">What the AI adds</h2>
+      <p class="lead">The seven rules look for known patterns. The AI learned what ordinary trading looks like, then ranks how rare each day is, from 0 to 100.</p>
+      <p class="lead">It’s an isolation forest trained on 9,558 real trading days up to 2025 and tested on 4,338 days from 2026. It runs in your browser, with no server or account.</p></div>
+    <div><h3>Tested on days it had never seen</h3><table class="proof"><tbody>
+      <tr><td>Chance that a day flagged by a rule ranks above an ordinary one</td><td>97%</td></tr>
+      <tr><td>Rare days it marked that a rule had flagged too</td><td>69 of 81</td></tr>
+      <tr><td>200 planted pumps: caught by the AI, by the rules</td><td>133, 199</td></tr>
+      <tr><td>200 planted mild one-day changes: caught by the AI, by the rules</td><td>4, 43</td></tr></tbody></table>
+      <p class="muted" style="margin-top:14px">The rules catch more of the planted cases, so they raise the alerts. The AI score helps decide which days to look at first.</p></div></div></div>
+
+  <div class="band"><div class="w limits"><div><h2>What runs here</h2><p>The seven rules on this page are the project’s own, rewritten for the browser and tested against the Python version. Files and trades you add stay on your device. The daily pipeline and database run on a laptop with Docker, not on this page.</p></div>
+    <div><h2>Its limits</h2><p>An alert is a statistical signal, not proof of wrongdoing: company results or news can cause one. The stocks in the examples are made up. The console assumes the days before your eight were ordinary, so use the full-year check for a real stock.</p></div></div></div>
+</section>
+
+<section id="p-stock" hidden>
+  <div class="paper"><div class="w lead-in"><div><h1>Which days were unusual?</h1><p>Load <span id="symHint">a stock’s</span> last year of trading. All seven rules run on every day, and each flagged day comes with its reason.</p></div>
+    <div id="full"><div id="drop"><button class="main" id="pick">Choose the file</button><input type="file" id="file" accept=".csv,text/csv" hidden><span class="muted">or drop it here. It’s read on your device and isn’t uploaded.</span></div><p class="error" id="fileErr" role="alert"></p>
+      <ol class="how"><li>Open <a href="https://www.nseindia.com/report-detail/eq_security" target="_blank" rel="noopener">NSE’s price page</a> and enter <span id="symFull">the symbol</span>.</li><li>Choose <strong>1Y</strong>, then <strong>Download (.csv)</strong>, and add the file here.</li></ol></div></div></div>
+  <div class="blue band"><div class="w">
+    <div class="head"><div><h2>A watchlist, day by day</h2><p class="muted">Ten made-up companies, as the daily run sees them. Open any marked stock to investigate it.</p></div><strong id="boardDay" style="font-size:20px"></strong></div>
+    <div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:12px"><button id="bPlay" style="min-width:96px">Play</button><input type="range" id="bDay" aria-label="Day on the market board"></div>
+    <div class="tiles" id="tiles"></div>
+  </div></div>
+  <div class="page"><div class="w"><div id="stockOut"></div>
+    <div class="row" id="examples" style="margin-top:30px"><button id="exSplit">See how a share split is handled</button><a class="btn" href="#replay">Practise on five past cases</a></div></div></div>
+</section>
+
+<section id="p-replay" hidden>
+  <div class="navy top"><div class="w">
+    <div class="head"><h1>Would you have bought it?</h1><p class="muted" id="rCount"></p></div>
+    <p style="margin-bottom:0">Watch a made-up stock day by day. When it stops, decide.</p>
+    <div class="game"><div><div id="rChart"></div>
+        <div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:6px"><button id="rPlay" style="min-width:96px">Pause</button><input type="range" id="rDay" aria-label="Day in the replay"></div>
+        <div id="rAsk" aria-live="polite"></div></div>
+      <ul class="lights" id="rLights" aria-label="The seven checks"></ul></div>
+  </div></div>
+</section>
+
+<section id="p-fund" hidden>
+  <div class="paper top"><div class="w"><h1>How has this fund done?</h1><p>Search Indian mutual funds and compare one with the Nifty 50.</p>
+    <div style="max-width:760px;margin-top:22px"><div id="fundFind" class="big"></div><div class="chips" id="fundChips"></div></div></div></div>
+  <div class="page"><div class="w" id="fundOut"></div></div>
+</section>
+
+<section id="p-portfolio" hidden>
+  <div class="paper top"><div class="w"><h1>What are you really earning?</h1><p>Add your trades to see your profit and yearly return. They stay in this browser.</p></div></div>
+  <div class="page"><div class="w">
+    <div id="portOut"></div>
+    <div class="card"><h2 style="margin-bottom:16px">Add a trade</h2><form id="trade">
         <div class="row">
           <label>What <select id="tKind"><option value="equity">Stock</option><option value="mutual_fund">Mutual fund</option></select></label>
           <label>Bought or sold <select id="tSide"><option value="buy">Bought</option><option value="sell">Sold</option></select></label>
           <label id="tNameL">Stock name <input id="tName" autocomplete="off" maxlength="30" placeholder="For example, SBIN"></label>
           <div id="tFund" class="find" hidden></div>
         </div>
-        <div class="row" style="margin-top:12px">
+        <div class="row">
           <label>Date <input id="tDate" type="date" required></label>
           <label><span id="tQtyL">Number of shares</span> <input id="tQty" type="number" inputmode="decimal" min="0.0001" step="any" required></label>
           <label><span id="tPriceL">Price per share (₹)</span> <input id="tPrice" type="number" inputmode="decimal" min="0.0001" step="any" required></label>
@@ -102,38 +267,26 @@ footer { margin-top:32px; color:var(--muted); font-size:14px; max-width:760px }
         </div>
         <p class="error" id="tErr" role="alert"></p>
         <p class="muted" id="tHint" style="margin-top:10px"></p>
-      </form>
-    </div>
-    <div id="portOut"></div>
-    <div class="card row"><button id="pSample">Try an example</button><button id="pExport">Save to a file</button><button id="pImport">Load from a file</button><input type="file" id="pFile" accept=".csv,text/csv" hidden><button id="pClear">Delete all trades</button><span id="pMsg" class="muted" role="status"></span></div>
-  </section>
+      </form></div>
+    <div class="card row"><button id="pExport">Save to a file</button><button id="pImport">Load from a file</button><input type="file" id="pFile" accept=".csv,text/csv" hidden><button id="pClear">Delete all trades</button><span id="pMsg" class="muted" role="status"></span></div>
+  </div></div>
+</section>
 
-  <section id="p-project" hidden>
-    <div class="intro"><h1>The project behind this site</h1><p>These tools use the same rules as a full data system. It collects NSE and mutual fund data every trading day, checks it, and reports it in Power BI.</p></div>
-    <div class="card"><h2>What happens each trading day</h2>
-      <ol class="flow">
-        <li><strong>Collect</strong><span>Python downloads NSE prices, share splits and mutual fund prices.</span></li>
-        <li><strong>Clean</strong><span>PySpark fixes types, removes duplicates and rejects bad rows.</span></li>
-        <li><strong>Store and model</strong><span>PostgreSQL and dbt build tested tables, adjusted for splits.</span></li>
-        <li><strong>Flag</strong><span>Seven rules look for unusual volume, price and delivery.</span></li>
-        <li><strong>Check</strong><span>Quality checks stop the run if the data looks wrong.</span></li>
-        <li><strong>Report</strong><span>Airflow runs it on schedule, and Power BI shows the result.</span></li>
-      </ol>
-    </div>
-    <div class="card"><h2>Tested on real NSE data</h2><p class="muted">18 stocks, 3 October 2023 to 24 December 2026</p>
-      <div class="stats"><div><strong>14,274</strong><span>daily stock records</span></div><div><strong>100%</strong><span>of prices and volumes match NSE’s files</span></div><div><strong>7</strong><span>surveillance rules</span></div><div><strong>42</strong><span>automatic tests passed</span></div></div>
-    </div>
-    <div class="card"><h2>The Power BI report</h2>
-      <figure style="margin-top:14px"><img src="img/market.webp" width="992" height="558" loading="lazy" alt="Power BI market overview page with turnover, rising and falling stocks, average daily return, and a table of returns by sector and month"><figcaption>Market overview: 18 real NSE stocks up to 23 December 2026.</figcaption></figure>
+<section id="p-project" hidden>
+  <div class="paper top"><div class="w"><h1>The Power BI report</h1><p>Six pages built on the reporting tables, covering the market, single stocks, funds, a portfolio, alerts and data health. Three are shown here.</p></div></div>
+  <div class="page"><div class="w">
+    <figure><img src="img/market.webp" width="992" height="558" loading="lazy" alt="Power BI market overview page with turnover, rising and falling stocks, average daily return, and a table of returns by sector and month"><figcaption>Market overview: 18 real NSE stocks up to 23 December 2026.</figcaption></figure>
       <div class="two">
         <figure><img src="img/portfolio.webp" width="1319" height="700" loading="lazy" alt="Power BI portfolio page showing invested amount, market value, profit, yearly return and holdings for sample trades"><figcaption>Portfolio page, with sample trades.</figcaption></figure>
         <figure><img src="img/health.webp" width="480" height="367" loading="lazy" alt="Power BI data health page showing data one day old, no failed steps, and three successful pipeline runs"><figcaption>Data health: shows whether the daily run worked.</figcaption></figure>
       </div>
-    </div>
-  </section>
-  </main>
-  <footer>This site is for information only and doesn’t tell you what to buy or sell. A flagged day is unusual, not proof of wrongdoing. Mutual fund prices come from AMFI through mfapi.in. <a href="/">Made by Chehak Miglani</a></footer>
-</div>
+  </div></div>
+</section>
+</main>
+<dialog id="signin" aria-labelledby="signTitle"><form method="dialog"><h2 id="signTitle">Open the demo account</h2><p>See the site as a signed-in user: star stocks and mark alerts as reviewed.</p>
+  <label>Demo ID <input value="DEMO-2026" readonly class="mono"></label><button value="in" class="main">Sign in as demo user</button><button value="" class="plain">Not now</button>
+  <p class="muted">This is a mock sign-in for showing the project. There’s no password, and nothing leaves your browser.</p></form></dialog>
+<footer class="navy"><div class="w"><p class="muted">This site is for information only and doesn’t tell you what to buy or sell. A flagged day is unusual, not proof of wrongdoing. Mutual fund prices come from AMFI through mfapi.in. <a href="/">Made by Chehak Miglani</a></p></div></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
